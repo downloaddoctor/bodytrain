@@ -52,6 +52,7 @@ const POSES = {
   rest: [[[32, 9], [32, 17], [32, 33], [[[26, 26], [25, 36]], [[38, 26], [39, 36]]], [[[30, 45], [29, 56]], [[34, 45], [35, 56]]]], [[32, 9], [32, 17], [32, 33], [[[21, 21], [16, 29]], [[43, 21], [48, 29]]], [[[30, 45], [29, 56]], [[34, 45], [35, 56]]]], '']
 };
 
+export const FIGURES = Object.keys(POSES);
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const padTo = (list, n) => { const o = list.slice(); while (o.length < n) o.push(o[o.length - 1]); return o; };
 const pt = p => p[0].toFixed(1) + ',' + p[1].toFixed(1);

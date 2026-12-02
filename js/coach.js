@@ -7,7 +7,7 @@ const LEAD = 3;
 const PROG = { 'Push-Ups': 'Push-Ups', 'Plank (knees OK)': 'Plank Hold', 'Bodyweight Squats': 'Squats' };
 export function adapt(ex) {
   const m = PROG[ex.name], b = m ? best(m) : 0;
-  if (!b) return ex;
+  if (!b || ex.fixed) return ex;
   if (m === 'Plank Hold') { const h = Math.min(b, 17); return Object.assign({}, ex, { target: h + '–' + (h + 1) + 's × 3' }); }
   const r = Math.min(b, 17);
   return Object.assign({}, ex, { target: r + '–' + (r + 1) + (m === 'Push-Ups' ? ' slow reps' : ' reps') });
@@ -21,7 +21,7 @@ export function parse(ex) {
   const t = ex.target, n = nums(t);
   if (/failure|possible|max/i.test(t)) return { type: 'max' };
   if (!n.length) return { type: 'none' };
-  if (/s\s*×/.test(t)) return { type: 'hold', hold: Math.max(...n.slice(0, -1)), sets: n[n.length - 1] };
+  if (/\d\s*s\s*[×x]\s*\d/i.test(t)) return { type: 'hold', hold: Math.max(...n.slice(0, -1)), sets: n[n.length - 1] };
   return { type: 'reps', reps: Math.max(...n), sides: /per (arm|leg)/i.test(t) ? 2 : 1 };
 }
 

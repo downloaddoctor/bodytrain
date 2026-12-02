@@ -1,13 +1,21 @@
 /* Click actions, wired through one delegated listener (data-act) */
-import { S, UI, save, resetPlan, keyOf, today, best } from './state.js';
+import { S, UI, save, resetPlan, keyOf, today, best, weekKeys } from './state.js';
+import { ensure, resetBlock, LIB } from './plan.js';
 import { LADDER } from './data.js';
 import { R, cur, enter, startRun } from './engine.js';
 import { render } from './views.js';
 import { unlock, beep, stopSpeech, freeScreen } from './audio.js';
-import { exportJson, importJson } from './backup.js';
+import { downloadBackup, pickBackup } from './backup.js';
 
 const go = v => { UI.view = v; UI.fresh = true; window.scrollTo(0, 0); render(); };
 const tweak = (key, d, min, max) => { S[key] = Math.min(max, Math.max(min, S[key] + d)); save(); render(); };
+
+const mv = (i, d) => {
+  const b = ensure(UI.edit), j = i + d;
+  if (j < 0 || j >= b.exercises.length) return;
+  [b.exercises[i], b.exercises[j]] = [b.exercises[j], b.exercises[i]];
+  save(); render();
+};
 
 const ACT = {
   start: () => startRun(),
@@ -48,16 +56,41 @@ const ACT = {
     go('home');
   },
   again: () => { UI.sel = null; go('home'); },
-  backup: () => {
-    const t = exportJson();
-    if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => alert('Backup copied to clipboard'), () => prompt('Copy your backup:', t));
-    else prompt('Copy your backup:', t);
+  edit: () => { UI.edit = UI.edit || 'A'; go('edit'); },
+  eb: el => { UI.edit = el.dataset.v; render(); },
+  day: el => {
+    const w = weekKeys(), i = +el.dataset.i;
+    w[i] = { A: 'B', B: 'C', C: 'R', R: 'A' }[w[i]] || 'A';
+    S.week = w; save(); UI.sel = null; render();
   },
-  restore: () => {
-    const t = prompt('Paste your backup JSON:');
-    if (t === null) return;
-    if (importJson(t)) { alert('Backup restored'); render(); } else alert('Invalid backup');
+  'sec-': () => tweak('exSec', -5, 15, 180),
+  'sec+': () => tweak('exSec', 5, 15, 180),
+  'ex-add': el => {
+    const n = Object.keys(LIB)[+el.dataset.n];
+    if (!n) return;
+    ensure(UI.edit).exercises.push({ name: n });
+    save(); render();
   },
+  'ex-del': el => {
+    const b = ensure(UI.edit);
+    if (b.exercises.length < 2) return;
+    b.exercises.splice(+el.dataset.i, 1);
+    save(); render();
+  },
+  'ex-r': el => {
+    const e = ensure(UI.edit).exercises[+el.dataset.i];
+    if (!e || !LIB[e.name]) return;
+    e.reps = Math.min(99, Math.max(1, (e.reps > 0 ? e.reps : LIB[e.name].n) + +el.dataset.d));
+    save(); render();
+  },
+  'ex-up': el => mv(+el.dataset.i, -1),
+  'ex-dn': el => mv(+el.dataset.i, 1),
+  'blk-reset': () => {
+    if (!confirm('Reset block ' + UI.edit + ' to the default exercises?')) return;
+    resetBlock(UI.edit); render();
+  },
+  backup: () => downloadBackup(),
+  restore: () => pickBackup(ok => { if (ok) { alert('Backup restored'); render(); } else alert('Invalid backup file'); }),
   reset: () => {
     if (!confirm('Restart the plan from today? Progress will be cleared.')) return;
     resetPlan(); render();
@@ -65,6 +98,15 @@ const ACT = {
 };
 
 export function bind() {
+  document.addEventListener('change', e => {
+    const el = e.target.closest && e.target.closest('[data-f]');
+    if (!el) return;
+    const ex = ensure(UI.edit).exercises[+el.dataset.i];
+    if (!ex || el.dataset.f !== 'reps') return;
+    ex.reps = Math.min(99, Math.max(1, Math.round(+el.value) || 1));
+    el.value = ex.reps;
+    save();
+  });
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-act]');
     if (el && ACT[el.dataset.act]) ACT[el.dataset.act](el);

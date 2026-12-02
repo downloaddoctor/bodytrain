@@ -1,6 +1,7 @@
 /* Routine engine: stage list, timers, transitions (no markup here) */
 import { S, UI, keyOf, today, dayKey, save } from './state.js';
-import { META, WARM } from './data.js';
+import { WARM } from './data.js';
+import { block } from './plan.js';
 import { parse, adapt } from './coach.js';
 import { unlock, beep, tickSnd, goSnd, fanfare, say, buzz, lockScreen, freeScreen } from './audio.js';
 
@@ -11,7 +12,7 @@ export const cur = () => R.stages[R.i];
 export const leftNow = () => (R.paused ? R.left : Math.max(0, R.endAt - Date.now()));
 
 export function buildStages(k) {
-  const m = META[k], st = [];
+  const m = block(k), st = [];
   st.push({ k: 'wake', title: 'Wake up', desc: 'Drink 1 full glass of water before anything else.', icon: 'droplet', manual: true, cta: 'I drank my water' });
   st.push({ k: 'med', title: 'Meditation', desc: 'Sit tall, eyes closed. Slow breath in through the nose, out through the mouth.', icon: 'brain', dur: S.medMin * 60 });
   if (k === 'R') {
@@ -19,7 +20,7 @@ export function buildStages(k) {
   } else {
     st.push({ k: 'warm', title: 'Warm-up', desc: WARM[0], icon: 'activity', dur: S.warmMin * 60 });
     st.push({ k: 'ready', title: 'Get in position', desc: 'First up: ' + m.exercises[0].name, icon: 'flame', dur: 15, pose: m.exercises[0].icon });
-    m.exercises.map(adapt).forEach(ex => st.push({ k: 'ex', title: ex.name, desc: ex.note, target: ex.target, pose: ex.icon, plan: parse(ex), dur: 60, min: ex.min, fin: ex.min === 10 }));
+    m.exercises.map(adapt).forEach(ex => st.push({ k: 'ex', title: ex.name, desc: ex.note, target: ex.target, pose: ex.icon, plan: parse(ex), dur: S.exSec || 60, min: ex.min, fin: /^finisher/i.test(ex.name) }));
   }
   st.push({ k: 'eat', title: 'Breakfast', desc: 'Eat within 30–60 minutes of training.', icon: 'utensils', manual: true, cta: 'Finish routine' });
   return st;
@@ -92,7 +93,7 @@ export function tick() {
   if (sec !== R.sec) {
     R.sec = sec;
     if (sec > 0 && sec <= 3 && (s.k === 'ex' || s.k === 'ready')) tickSnd();
-    if (s.k === 'ex' && sec === 30) beep(520, 0.1);
+    if (s.k === 'ex' && sec === Math.floor(s.dur / 2)) beep(520, 0.1);
     cueUpdate(s);
   }
   if (R.left <= 0) enter(R.i + 1, R.endAt);
