@@ -291,7 +291,7 @@ function editView() {
     <p class='mt-1 text-xs text-slate-400'>Add or remove exercises and set how many reps you can do.</p>
     <div class='mt-3 space-y-3'>${rows}</div>
     <h3 class='mb-2 mt-6 text-sm font-bold uppercase tracking-wider text-slate-400'>Add an exercise · tap to add</h3>
-    <div class='grid grid-cols-2 gap-2'>${Object.keys(LIB).map((n, j) => `<button data-act='ex-add' data-n='${j}' class='flex flex-col items-center gap-1 rounded-2xl border border-white/10 bg-white/5 px-2 py-3 text-center'><span class='${COLORS[LIB[n].key].t}'>${figure(LIB[n].icon, 'h-14 w-14')}</span><span class='text-xs font-bold leading-tight'>${n}</span><span class='text-xs text-emerald-300'>+ Add</span></button>`).join('')}</div>
+    <div class='grid grid-cols-2 gap-2'>${Object.keys(LIB).map((n, j) => b.exercises.some(e => e.name === n) ? '' : `<button data-act='ex-add' data-n='${j}' class='flex flex-col items-center gap-1 rounded-2xl border border-white/10 bg-white/5 px-2 py-3 text-center'><span class='${COLORS[LIB[n].key].t}'>${figure(LIB[n].icon, 'h-14 w-14')}</span><span class='text-xs font-bold leading-tight'>${n}</span><span class='text-xs text-emerald-300'>+ Add</span></button>`).join('')}</div>
     <button data-act='blk-reset' class='mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-300'>${I('restart', 'h-4 w-4')} Reset block ${k} to default</button>
   </section>
   <button data-act='plan' class='mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-500 py-4 text-lg font-extrabold text-white shadow-lg'>${I('check', 'h-6 w-6')} Done</button>
