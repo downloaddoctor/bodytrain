@@ -1,7 +1,7 @@
 /* Extras: water/protein tracker, notices, reminders, cloud sync, share card, photos, undo toast, drag reorder */
 import { S, save, keyOf, today, pad, isDeload, weekN, streak, best } from './state.js';
 import { exportJson, importJson } from './backup.js';
-import { I } from './icons.js';
+import { I, figure, animateFigures, wave } from './icons.js';
 import { sumVol } from './stats.js';
 
 const esc = s => String(s).replace(/[&<>']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -161,6 +161,41 @@ export async function checkUpdate() {
     });
   }
   sw.postMessage({ type: 'SKIP_WAITING' });
+}
+
+/* exercise demo modal: animated figure for a move, lives outside #app */
+let demoRaF = 0;
+export function showDemo(kind, name, target) {
+  const old = document.getElementById('demo');
+  if (old) old.remove();
+  cancelAnimationFrame(demoRaF);
+  const d = document.createElement('div');
+  d.id = 'demo';
+  d.className = 'fixed inset-0 z-30 flex items-center justify-center bg-slate-950/70 px-6 backdrop-blur-sm';
+  d.innerHTML = `<div class='relative flex w-full max-w-sm flex-col items-center gap-2 rounded-3xl border border-white/10 bg-slate-900 px-6 pb-6 pt-8 text-center shadow-2xl'>
+      <button data-demo-close class='absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-slate-300'>${I('x', 'h-5 w-5')}</button>
+      <p class='text-2xl font-extrabold text-white'>${esc(name || '')}</p>
+      <p class='text-sm text-slate-400'>${esc(target || '')}</p>
+      <div class='mt-2 text-indigo-300'>${figure(kind, 'h-64 w-64', true)}</div>
+      <p class='mt-2 text-xs text-slate-500'>Tap outside or press Esc to close</p>
+    </div>`;
+  const close = () => {
+    cancelAnimationFrame(demoRaF);
+    d.remove();
+    document.removeEventListener('keydown', esk);
+  };
+  const esk = e => { if (e.key === 'Escape') close(); };
+  d.addEventListener('click', e => {
+    if (e.target.closest('[data-demo-close]') || e.target === d) close();
+  });
+  document.addEventListener('keydown', esk);
+  document.body.appendChild(d);
+  const start = performance.now();
+  const loop = now => {
+    animateFigures(wave(now - start));
+    demoRaF = requestAnimationFrame(loop);
+  };
+  demoRaF = requestAnimationFrame(loop);
 }
 
 export function pickPhoto(done) {
