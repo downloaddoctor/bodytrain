@@ -1,5 +1,5 @@
 /* Coach: turns an exercise target into a per-second script (phase, count, rep) and a figure position */
-import { best } from './state.js';
+import { best, isDeload } from './state.js';
 
 const LEAD = 3;
 
@@ -7,7 +7,7 @@ const LEAD = 3;
 const PROG = { 'Push-Ups': 'Push-Ups', 'Plank (knees OK)': 'Plank Hold', 'Bodyweight Squats': 'Squats' };
 export function adapt(ex) {
   const m = PROG[ex.name], b = m ? best(m) : 0;
-  if (!b || ex.fixed || (ex.reps != null && ex.reps >= b + 1)) return ex;
+  if (!b || ex.fixed || isDeload() || (ex.reps != null && ex.reps >= b + 1)) return ex;
   if (m === 'Plank Hold') { const h = Math.min(b, 17); return Object.assign({}, ex, { target: h + '–' + (h + 1) + 's × 3' }); }
   const r = Math.min(b, 17);
   return Object.assign({}, ex, { target: r + '–' + (r + 1) + (m === 'Push-Ups' ? ' slow reps' : ' reps') });

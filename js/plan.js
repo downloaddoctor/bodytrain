@@ -1,6 +1,6 @@
 /* Plan: fixed exercise library; users pick exercises per block, set reps by hand or by level */
-import { S, save, weekKeys } from './state.js';
-import { BLOCKS, META, WEEK } from './data.js';
+import { S, save, weekKeys, isDeload } from './state.js';
+import { BLOCKS, EXTRA, META, WEEK } from './data.js';
 
 const NOREP = /failure|possible|max/i;
 
@@ -37,14 +37,25 @@ const REAL = {
   'Bulgarian Split Squat — R': [5, 10, 15, 20],
   'Stationary Lunges': [6, 12, 18, 24],
   'Glute Bridges': [12, 20, 30, 40],
-  'Single-Leg Glute Bridge — L': [6, 12, 18, 25],
-  'Single-Leg Glute Bridge — R': [6, 12, 18, 25],
-  'Calf Raises': [15, 25, 35, 45]
+  'Single-Leg Glute Bridge — L': [6, 12, 18, 24],
+  'Single-Leg Glute Bridge — R': [6, 12, 18, 24],
+  'Calf Raises': [15, 25, 35, 45],
+  'Diamond Push-Ups': [3, 8, 15, 25],
+  'Decline Push-Ups': [3, 10, 18, 28],
+  'Archer Push-Ups': [2, 4, 8, 12],
+  'One-Arm Push-Up Negatives': [2, 3, 5, 8],
+  'One-Arm Inverted Row': [2, 4, 8, 12],
+  'Archer Inverted Rows': [2, 5, 8, 12],
+  'Hanging Knee Raises': [4, 10, 15, 22],
+  'Pistol Squat (assisted) — L': [2, 4, 6, 8],
+  'Pistol Squat (assisted) — R': [2, 4, 6, 8],
+  'Jump Squats': [6, 12, 18, 25],
+  'Single-Leg Calf Raises': [6, 12, 19, 24]
 };
 
 /* LIB[name] = default exercise; has = takes a number; n = default number; unit = label next to the number; key = origin block (icon colour) */
 export const LIB = {};
-BLOCKS.forEach(b => b.exercises.forEach(e => {
+BLOCKS.concat(EXTRA).forEach(b => b.exercises.forEach(e => {
   if (LIB[e.name]) return;
   const m = e.target.match(/(\d+)(?:–(\d+))?/), has = !!m && !NOREP.test(e.target);
   LIB[e.name] = {
@@ -68,18 +79,27 @@ function scale(L) {
 }
 export const defReps = name => { const L = LIB[name]; return L && L.has ? scale(L) : null; };
 
-const mk = (L, i, r) => {
-  const n = r == null ? scale(L) : r;
+/* highest rep or hold count that still fits the exercise time */
+export const maxReps = name => {
+  const L = LIB[name], t = S.exSec || 60;
+  return L.unit === 'sec hold'
+    ? Math.max(3, Math.floor((t - 3) / 3) - 2)
+    : Math.max(3, Math.floor(Math.floor((t - 5) / 3) / (L.unit === 'per side' ? 2 : 1)));
+};
+
+/* raw = skip the deload reduction (used by the editor) */
+const mk = (L, i, r, raw) => {
+  const n0 = r == null ? scale(L) : r, n = L.has && !raw && isDeload() ? Math.max(1, Math.round(n0 * 0.6)) : n0;
   return { min: i + 1, name: L.name, target: tgt(L, n), note: L.note, icon: L.icon, fixed: r != null, reps: L.has ? n : null, unit: L.unit };
 };
 
 /* resolved block: default exercises or the user's picks; reps = user's own number, else the level's */
-export function block(k) {
+export function block(k, raw) {
   if (!META[k] || k === 'R') return META[k] || META.R;
   const c = S.custom && S.custom[k];
   const list = ok(c)
-    ? c.exercises.filter(e => e && LIB[e.name]).map((e, i) => { const L = LIB[e.name]; return mk(L, i, L.has && +e.reps > 0 ? Math.min(99, Math.round(+e.reps)) : null); })
-    : META[k].exercises.map((e, i) => mk(LIB[e.name], i, null));
+    ? c.exercises.filter(e => e && LIB[e.name]).map((e, i) => { const L = LIB[e.name]; return mk(L, i, L.has && +e.reps > 0 ? Math.min(99, Math.round(+e.reps)) : null, raw); })
+    : META[k].exercises.map((e, i) => mk(LIB[e.name], i, null, raw));
   return Object.assign({}, META[k], { exercises: list });
 }
 

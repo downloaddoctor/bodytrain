@@ -1,11 +1,13 @@
 /* Markup for every screen + per-frame ring painter */
-import { S, UI, keyOf, today, dayN, weekN, foodDay, dayKey, streak, fmt, best, weekCount, kindOf, weekKeys, weekTotal } from './state.js';
+import { S, UI, keyOf, today, dayN, weekN, foodDay, dayKey, streak, fmt, best, weekCount, kindOf, weekKeys, weekTotal, bestStreak } from './state.js';
 import { FOOD_DAYS, LADDER, RULES, COLORS } from './data.js';
-import { block, planBlocks, weekPlan, LIB, LEVELS, level } from './plan.js';
+import { block, planBlocks, weekPlan, LIB, LEVELS, level, maxReps } from './plan.js';
 import { I, figure } from './icons.js';
 import { R, cur, leftNow } from './engine.js';
 import { beep } from './audio.js';
 import { adapt } from './coach.js';
+import { statsSections } from './stats.js';
+import { homeHtml, rpeHtml, settingsHtml } from './extras.js';
 
 const CIRC = 603.2;
 const rz = () => (UI.fresh ? 'rise' : '');
@@ -15,7 +17,7 @@ const levelBar = () => `<div class='mt-4 grid grid-cols-4 gap-1.5'>${LEVELS.map(
 
 function navBar() {
   const b = (a, ic, label) => `<button data-act='${a}' class='flex flex-1 flex-col items-center gap-1 py-3 text-xs font-semibold ${UI.view === a || (UI.view === 'edit' && a === 'plan') ? 'text-indigo-300 nav-on' : 'text-slate-400'}'>${I(ic, 'h-6 w-6')}${label}</button>`;
-  return `<nav class='fixed inset-x-0 bottom-0 z-10 border-t border-white/10 bg-slate-950/90 backdrop-blur' style='padding-bottom:env(safe-area-inset-bottom)'><div class='mx-auto flex max-w-lg'>${b('home', 'home', 'Today')}${b('streak', 'flame', 'Streak')}${b('plan', 'list', 'Plan')}${b('settings', 'settings', 'Settings')}</div></nav>`;
+  return `<nav class='fixed inset-x-0 bottom-0 z-10 border-t border-white/10 bg-slate-950/90 backdrop-blur' style='padding-bottom:env(safe-area-inset-bottom)'><div class='mx-auto flex max-w-lg'>${b('home', 'home', 'Today')}${b('streak', 'flame', 'Streak')}${b('stats', 'activity', 'Stats')}${b('plan', 'list', 'Plan')}${b('settings', 'settings', 'Settings')}</div></nav>`;
 }
 
 function homeView() {
@@ -56,6 +58,7 @@ function homeView() {
     <h3 class='mb-3 text-sm font-bold uppercase tracking-wider text-slate-400'>${m.name} · ${n} exercises</h3>
     <div class='space-y-2'>${m.exercises.map(adapt).map(ex => `<div class='flex items-center gap-3 rounded-xl border border-white/5 bg-white/5 px-3 py-2.5'><span class='flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${/^finisher/i.test(ex.name) ? 'bg-amber-400 text-amber-950' : 'bg-white/10'}'>${ex.min}</span><div class='min-w-0 flex-1'><div class='text-sm font-semibold'>${ex.name}</div><div class='text-xs text-slate-400'>${ex.target} · ${ex.note}</div></div><span class='${COLORS[LIB[ex.name].key].t}'>${figure(ex.icon, 'h-11 w-11')}</span></div>`).join('')}</div>
   </section>`}
+  ${homeHtml(fd)}
   <section class='mt-6 rounded-2xl border ${fd.color} p-4 ${rz()}' style='--i:4'>
     <div class='flex items-center justify-between'><h3 class='font-bold'>🍽️ ${fd.title}</h3><span class='rounded-full bg-white/10 px-3 py-1 text-xs font-semibold'>${fd.protein}</span></div>
     <div class='mt-3 space-y-1.5 text-sm'>${fd.meals.map(x => `<p><span class='text-slate-400'>${x.t}</span> · ${x.d}</p>`).join('')}</div>
@@ -79,6 +82,10 @@ function settingsView() {
     ${stepper('Meditation', 'med', S.medMin)}
     ${stepper('Warm-up', 'warm', S.warmMin)}
     ${stepper('Each exercise', 'sec', S.exSec || 60, 's')}
+    ${stepper('Rest between', 'rest', S.restSec, 's')}
+  </section>
+  ${settingsHtml()}
+  <section class='space-y-2'>
   </section>
   <section class='mt-6 space-y-2 ${rz()}' style='--i:3'>
     <h3 class='mb-1 text-sm font-bold uppercase tracking-wider text-slate-400'>Plan</h3>
@@ -88,20 +95,6 @@ function settingsView() {
     <button data-act='reset' class='mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-300'>${I('restart', 'h-4 w-4')} Restart plan from today</button>
   </section>
   ${navBar()}`;
-}
-
-function bestStreak() {
-  const ks = Object.keys(S.done).filter(k => S.done[k]).sort();
-  if (!ks.length) return 0;
-  const [y, m, dd] = ks[0].split('-').map(Number);
-  const d = new Date(y, m - 1, dd), end = today();
-  let run = 0, top = 0;
-  while (d <= end) {
-    if (S.done[keyOf(d)]) { run++; top = Math.max(top, run); }
-    else if (kindOf(d) !== 'R') run = 0;
-    d.setDate(d.getDate() + 1);
-  }
-  return top;
 }
 
 function streakView() {
@@ -145,7 +138,7 @@ function runView() {
   const s = cur(), n = R.stages.length, c = COLORS[R.key];
   const pct = Math.round((R.i / n) * 100), from = UI.prevPct;
   UI.prevPct = pct;
-  const next = s.k === 'ex' ? R.stages[R.i + 1] : null;
+  const next = s.k === 'ex' ? R.stages.slice(R.i + 1).find(x => x.k !== 'brk') : null;
   let body = '';
   if (s.dur) {
     const left = leftNow(), elapsed = Math.round(s.dur * 1000 - left), isMed = s.k === 'med';
@@ -230,6 +223,7 @@ function doneView() {
     <p class='mb-3 text-xs font-bold uppercase tracking-wider text-slate-400'>Last 28 days</p>
     <div class='flex flex-wrap gap-1.5'>${dots}</div>
   </section>
+  ${rpeHtml()}
   <section class='mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm ${rz()}' style='--i:6'>
     <p class='text-xs font-bold uppercase tracking-wider text-slate-400'>Tomorrow</p>
     <p class='mt-1 font-semibold'>${block(tk).emoji} ${block(tk).name}${tk === 'R' ? '' : ' · Block ' + tk}</p>
@@ -273,10 +267,10 @@ function planView() {
 }
 
 function editView() {
-  const k = UI.edit, b = block(k), c = COLORS[k];
+  const k = UI.edit, b = block(k, true), c = COLORS[k];
   const days = weekPlan().map((w, i) => `<button data-act='day' data-i='${i}' class='rounded-xl border p-2 text-center ${COLORS[w.k].card}'><p class='text-xs font-bold uppercase'>${w.d}</p><p class='mt-1 text-xl font-extrabold ${COLORS[w.k].t}'>${w.k === 'R' ? '✕' : w.k}</p></button>`).join('');
   const tabs = ['A', 'B', 'C'].map(x => `<button data-act='eb' data-v='${x}' class='flex-1 rounded-full border px-2 py-2 text-sm font-bold ${x === k ? COLORS[x].bg + ' border-transparent text-white' : 'border-white/15 text-slate-300'}'>Block ${x}</button>`).join('');
-  const rows = b.exercises.map((ex, i) => `<div class='rounded-2xl border border-white/10 bg-white/5 p-3'><div class='flex items-center gap-3'><span class='${COLORS[LIB[ex.name].key].t}'>${figure(ex.icon, 'h-12 w-12')}</span><div class='min-w-0 flex-1 space-y-2'><p class='text-sm font-bold'>${ex.name}</p>${ex.reps != null ? `<div class='flex items-center gap-2'><button data-act='ex-r' data-i='${i}' data-d='-1' class='h-10 w-10 rounded-full bg-white/10 font-bold'>−</button><input data-f='reps' data-i='${i}' type='number' inputmode='numeric' min='1' max='99' value='${ex.reps}' class='w-16 rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-center text-sm font-bold' /><button data-act='ex-r' data-i='${i}' data-d='1' class='h-10 w-10 rounded-full bg-white/10 font-bold'>+</button><span class='text-xs text-slate-400'>${ex.unit}</span></div>` : `<p class='text-xs text-slate-400'>${ex.target}</p>`}</div></div><div class='mt-3 flex gap-2'><button data-act='ex-up' data-i='${i}' class='h-10 flex-1 rounded-lg bg-white/10 text-sm font-bold ${i === 0 ? 'opacity-30' : ''}'>↑</button><button data-act='ex-dn' data-i='${i}' class='h-10 flex-1 rounded-lg bg-white/10 text-sm font-bold ${i === b.exercises.length - 1 ? 'opacity-30' : ''}'>↓</button><button data-act='ex-del' data-i='${i}' class='h-10 flex-1 rounded-lg bg-rose-500/20 text-sm font-bold text-rose-300 ${b.exercises.length < 2 ? 'opacity-30' : ''}'>Delete</button></div></div>`).join('');
+  const rows = b.exercises.map((ex, i) => `<div data-row='${i}' class='rounded-2xl border border-white/10 bg-white/5 p-3'><div class='flex items-center gap-3'><span data-drag='${i}' class='cursor-grab touch-none select-none px-1 text-xl text-slate-500'>⠿</span><span class='${COLORS[LIB[ex.name].key].t}'>${figure(ex.icon, 'h-12 w-12')}</span><div class='min-w-0 flex-1 space-y-2'><p class='text-sm font-bold'>${ex.name}</p>${ex.reps != null ? `<div class='flex items-center gap-2'><button data-act='ex-r' data-i='${i}' data-d='-1' class='h-10 w-10 rounded-full bg-white/10 font-bold'>−</button><input data-f='reps' data-i='${i}' type='number' inputmode='numeric' min='1' max='99' value='${ex.reps}' class='w-16 rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-center text-sm font-bold' /><button data-act='ex-r' data-i='${i}' data-d='1' class='h-10 w-10 rounded-full bg-white/10 font-bold'>+</button><span class='text-xs text-slate-400'>${ex.unit} · max ${maxReps(ex.name)}</span></div>` : `<p class='text-xs text-slate-400'>${ex.target}</p>`}</div></div><div class='mt-3 flex gap-2'><button data-act='ex-up' data-i='${i}' class='h-10 flex-1 rounded-lg bg-white/10 text-sm font-bold ${i === 0 ? 'opacity-30' : ''}'>↑</button><button data-act='ex-dn' data-i='${i}' class='h-10 flex-1 rounded-lg bg-white/10 text-sm font-bold ${i === b.exercises.length - 1 ? 'opacity-30' : ''}'>↓</button><button data-act='ex-del' data-i='${i}' class='h-10 flex-1 rounded-lg bg-rose-500/20 text-sm font-bold text-rose-300 ${b.exercises.length < 2 ? 'opacity-30' : ''}'>Delete</button></div></div>`).join('');
   return `
   <header class='${rz()}'><p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Make it yours</p><h1 class='mt-1 text-3xl font-extrabold tracking-tight'>Customize plan</h1></header>
   <section class='${rz()}'>${levelBar()}<p class='mt-2 text-xs text-slate-400'>Choosing a level sets real-world reps and the time per exercise (Beginner 60s · Medium 90s · Expert 120s · Elite 150s) for every exercise. Change any rep count after.</p></section>
@@ -298,8 +292,12 @@ function editView() {
   ${navBar()}`;
 }
 
+function statsView() {
+  return `<header class='${rz()}'><p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Progress</p><h1 class='mt-1 text-3xl font-extrabold tracking-tight'>Stats</h1></header>${statsSections()}${navBar()}`;
+}
+
 export function render() {
-  const v = { home: homeView, plan: planView, settings: settingsView, edit: editView, streak: streakView, run: runView, done: doneView }[UI.view];
+  const v = { home: homeView, plan: planView, settings: settingsView, edit: editView, streak: streakView, stats: statsView, run: runView, done: doneView }[UI.view];
   document.getElementById('app').innerHTML = v();
   UI.fresh = false;
 }
@@ -348,7 +346,7 @@ export function paintRun() {
   const txt = fmt(sec);
   if (tm && tm.textContent !== txt) tm.textContent = txt;
   const w = document.getElementById('ringwrap');
-  if (w) w.classList.toggle('urgent', !R.paused && sec > 0 && sec <= 3 && (s.k === 'ex' || s.k === 'ready'));
+  if (w) w.classList.toggle('urgent', !R.paused && sec > 0 && sec <= 3 && (s.k === 'ex' || s.k === 'ready' || s.k === 'brk'));
   if (s.k === 'med') {
     const cue = document.getElementById('cue');
     const t = breathText(Math.round(s.dur * 1000 - left));

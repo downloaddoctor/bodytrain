@@ -1,6 +1,8 @@
 /* Click actions, wired through one delegated listener (data-act) */
 import { S, UI, save, resetPlan, keyOf, today, best, weekKeys } from './state.js';
-import { ensure, resetBlock, setLevel, defReps, LIB } from './plan.js';
+import { ensure, resetBlock, setLevel, defReps, maxReps, LIB } from './plan.js';
+import { suggestion } from './stats.js';
+import { toast, toggleReminder, syncUp, syncDown, pickPhoto, shareCard } from './extras.js';
 import { LADDER } from './data.js';
 import { R, cur, enter, startRun } from './engine.js';
 import { render } from './views.js';
@@ -17,7 +19,49 @@ const mv = (i, d) => {
   save(); render();
 };
 
+export const moveTo = (f, to) => {
+  const b = ensure(UI.edit);
+  if (f < 0 || to < 0 || f >= b.exercises.length || to >= b.exercises.length) return;
+  b.exercises.splice(to, 0, b.exercises.splice(f, 1)[0]);
+  save(); render();
+};
+
+const bump = (key, el) => {
+  const k = keyOf(today()), o = S[key];
+  o[k] = Math.max(0, (o[k] || 0) + +el.dataset.d);
+  save(); render();
+};
+
 const ACT = {
+  stats: () => go('stats'),
+  wat: el => bump('water', el),
+  pro: el => bump('protein', el),
+  rpe: el => { S.rpe[keyOf(today())] = +el.dataset.v; save(); render(); },
+  share: () => shareCard(),
+  photo: () => pickPhoto(ok => { if (ok) render(); else toast('Could not read that photo'); }),
+  'photo-del': el => {
+    const i = +el.dataset.i, p = S.photos.splice(i, 1)[0];
+    if (!p) return;
+    save(); render();
+    toast('Photo deleted', () => { S.photos.splice(i, 0, p); save(); render(); });
+  },
+  dl: () => { S.deload = S.deload === false; save(); render(); },
+  rem: () => { toggleReminder().then(render); },
+  'sync-up': () => { if (!S.sync.url) return toast('Set an endpoint URL first'); syncUp().then(ok => toast(ok ? 'Uploaded' : 'Upload failed')); },
+  'sync-dn': () => { if (!S.sync.url) return toast('Set an endpoint URL first'); syncDown().then(ok => { toast(ok ? 'Downloaded and restored' : 'Download failed'); if (ok) render(); }); },
+  autoprog: () => {
+    const d = suggestion().dir;
+    if (!d) return;
+    ['A', 'B', 'C'].forEach(k => ensure(k).exercises.forEach(e => {
+      const L = LIB[e.name];
+      if (!L || !L.has) return;
+      const c = e.reps > 0 ? e.reps : defReps(e.name);
+      e.reps = Math.min(maxReps(e.name), Math.max(1, c + d * (L.unit === 'sec hold' ? 2 : 1)));
+    }));
+    save(); toast(d > 0 ? 'Reps increased' : 'Reps reduced'); render();
+  },
+  'rest-': () => tweak('restSec', -5, 0, 60),
+  'rest+': () => tweak('restSec', 5, 0, 60),
   start: () => startRun(),
   home: () => go('home'),
   plan: () => go('plan'),
@@ -75,8 +119,9 @@ const ACT = {
   'ex-del': el => {
     const b = ensure(UI.edit);
     if (b.exercises.length < 2) return;
-    b.exercises.splice(+el.dataset.i, 1);
+    const i = +el.dataset.i, e = b.exercises.splice(i, 1)[0];
     save(); render();
+    if (e) toast('Exercise removed', () => { ensure(UI.edit).exercises.splice(i, 0, e); save(); render(); });
   },
   'ex-r': el => {
     const e = ensure(UI.edit).exercises[+el.dataset.i];
@@ -90,7 +135,7 @@ const ACT = {
     if (!confirm('Reset block ' + UI.edit + ' to the default exercises?')) return;
     resetBlock(UI.edit); render();
   },
-  backup: () => downloadBackup(),
+  backup: () => { S.lastBackup = keyOf(today()); save(); downloadBackup(); render(); },
   restore: () => pickBackup(ok => { if (ok) { alert('Backup restored'); render(); } else alert('Invalid backup file'); }),
   reset: () => {
     if (!confirm('Restart the plan from today? Progress will be cleared.')) return;

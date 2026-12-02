@@ -5,10 +5,13 @@ import { render, paintRun, paintCoach } from './views.js';
 import { animateFigures, wave } from './icons.js';
 import { coachAt } from './coach.js';
 import { unlock, lockScreen } from './audio.js';
-import { bind } from './actions.js';
+import { bind, moveTo } from './actions.js';
+import { initDrag, initExtras } from './extras.js';
 
 hooks.render = render;
 bind();
+initDrag(moveTo);
+initExtras(render);
 document.addEventListener('pointerdown', unlock, { once: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && R.on) lockScreen(); });
 

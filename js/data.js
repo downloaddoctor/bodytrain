@@ -51,6 +51,33 @@ export const BLOCKS = [
   }
 ];
 
+/* advanced variations, available in the add-exercise list for people past the Elite caps */
+export const EXTRA = [
+  {
+    key: 'A', exercises: [
+      { name: 'Diamond Push-Ups', target: '3–5 reps', note: 'Hands under chest, elbows tight', icon: 'pushup' },
+      { name: 'Decline Push-Ups', target: '3–5 reps', note: 'Feet on a chair', icon: 'pushup' },
+      { name: 'Archer Push-Ups', target: '2–3 per arm', note: 'Shift weight to one arm', icon: 'pushup' },
+      { name: 'One-Arm Push-Up Negatives', target: '2–3 per arm', note: 'Lower for 5s, push up with both hands', icon: 'pushup' }
+    ]
+  },
+  {
+    key: 'B', exercises: [
+      { name: 'One-Arm Inverted Row', target: '2–3 per arm', note: 'Feet far forward, pull to chest', icon: 'chairrow' },
+      { name: 'Archer Inverted Rows', target: '2–3 per arm', note: 'One arm pulls, the other stays straight', icon: 'row' },
+      { name: 'Hanging Knee Raises', target: '4–5 reps', note: 'No swinging', icon: 'hang' }
+    ]
+  },
+  {
+    key: 'C', exercises: [
+      { name: 'Pistol Squat (assisted) — L', target: '2–3 reps', note: 'Hold a door frame', icon: 'squat' },
+      { name: 'Pistol Squat (assisted) — R', target: '2–3 reps', note: 'Switch legs', icon: 'squat' },
+      { name: 'Jump Squats', target: '5–6 reps', note: 'Land softly', icon: 'squat' },
+      { name: 'Single-Leg Calf Raises', target: '6–8 per leg', note: 'Slow up and down', icon: 'calf' }
+    ]
+  }
+];
+
 export const META = { A: BLOCKS[0], B: BLOCKS[1], C: BLOCKS[2], R: { key: 'R', name: 'Rest Day', emoji: '🌙', exercises: [] } };
 
 export const WEEK = [

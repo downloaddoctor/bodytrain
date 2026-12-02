@@ -1,7 +1,8 @@
 /* Routine engine: stage list, timers, transitions (no markup here) */
 import { S, UI, keyOf, today, dayKey, save } from './state.js';
 import { WARM } from './data.js';
-import { block } from './plan.js';
+import { block, LIB } from './plan.js';
+import { autoSync } from './extras.js';
 import { parse, adapt } from './coach.js';
 import { unlock, beep, tickSnd, goSnd, fanfare, say, buzz, lockScreen, freeScreen } from './audio.js';
 
@@ -20,7 +21,11 @@ export function buildStages(k) {
   } else {
     st.push({ k: 'warm', title: 'Warm-up', desc: WARM[0], icon: 'activity', dur: S.warmMin * 60 });
     st.push({ k: 'ready', title: 'Get in position', desc: 'First up: ' + m.exercises[0].name, icon: 'flame', dur: 15, pose: m.exercises[0].icon });
-    m.exercises.map(adapt).forEach(ex => st.push({ k: 'ex', title: ex.name, desc: ex.note, target: ex.target, pose: ex.icon, plan: parse(ex), dur: S.exSec || 60, min: ex.min, fin: /^finisher/i.test(ex.name) }));
+    const xs = m.exercises.map(adapt);
+    xs.forEach((ex, j) => {
+      if (j > 0 && S.restSec > 0 && !/^rest/i.test(ex.name) && !/^rest/i.test(xs[j - 1].name)) st.push({ k: 'brk', title: 'Rest', desc: 'Shake out. Next: ' + ex.name, icon: 'rest', pose: 'rest', dur: S.restSec });
+      st.push({ k: 'ex', title: ex.name, desc: ex.note, target: ex.target, pose: ex.icon, plan: parse(ex), dur: S.exSec || 60, min: ex.min, fin: /^finisher/i.test(ex.name) });
+    });
   }
   st.push({ k: 'eat', title: 'Breakfast', desc: 'Eat within 30–60 minutes of training.', icon: 'utensils', manual: true, cta: 'Finish routine' });
   return st;
@@ -59,11 +64,30 @@ export function enter(i, base) {
   hooks.render();
 }
 
+const GROUP = n => (/push|dip/i.test(n) ? 'push' : /row|hang|superman|pull|reverse plank/i.test(n) ? 'pull' : /squat|lunge|bridge|calf/i.test(n) ? 'legs' : 'core');
+
+/* reps + hold seconds per muscle group for this run */
+function volume() {
+  const v = { push: 0, pull: 0, legs: 0, core: 0, min: 0 };
+  R.stages.forEach(s => {
+    if (!s.dur) return;
+    v.min += s.dur / 60;
+    if (s.k !== 'ex' || !s.plan) return;
+    const p = s.plan, u = p.type === 'reps' ? p.reps * p.sides : p.type === 'hold' ? p.hold * p.sets : 0;
+    v[GROUP(s.title)] += u;
+  });
+  v.min = Math.round(v.min);
+  return v;
+}
+
 export function finish() {
   R.on = false;
   freeScreen();
-  S.done[keyOf(today())] = true;
+  const k = keyOf(today());
+  S.done[k] = true;
+  if (R.stages.length) S.vol[k] = volume();
   save();
+  autoSync();
   UI.view = 'done';
   UI.fresh = true;
   fanfare(); buzz([200, 100, 200]);
@@ -92,7 +116,7 @@ export function tick() {
   const sec = Math.ceil(R.left / 1000);
   if (sec !== R.sec) {
     R.sec = sec;
-    if (sec > 0 && sec <= 3 && (s.k === 'ex' || s.k === 'ready')) tickSnd();
+    if (sec > 0 && sec <= 3 && (s.k === 'ex' || s.k === 'ready' || s.k === 'brk')) tickSnd();
     if (s.k === 'ex' && sec === Math.floor(s.dur / 2)) beep(520, 0.1);
     cueUpdate(s);
   }

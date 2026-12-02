@@ -1,9 +1,9 @@
 'use strict';
-const C = 'bt-v14';
+const C = 'bt-v15';
 const A = [
   './', './index.html', './css/app.css', './manifest.webmanifest', './icon.svg',
   './js/main.js', './js/state.js', './js/data.js', './js/icons.js', './js/audio.js',
-  './js/engine.js', './js/views.js', './js/actions.js', './js/coach.js', './js/backup.js', './js/plan.js',
+  './js/engine.js', './js/views.js', './js/actions.js', './js/coach.js', './js/backup.js', './js/plan.js', './js/stats.js', './js/extras.js',
   'https://unpkg.com/@tailwindcss/browser@4'
 ];
 self.addEventListener('install', e => {

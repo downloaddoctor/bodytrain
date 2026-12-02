@@ -1,8 +1,9 @@
 /* Persistent settings, UI state and date helpers */
 const KEY = 'bt:v1';
+export const extraDefaults = () => ({ restSec: 10, deload: true, vol: {}, rpe: {}, body: {}, photos: [], water: {}, protein: {}, remind: { on: false, time: '07:00', last: '' }, sync: { url: '' }, lastBackup: '' });
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
 
-export const S = Object.assign({ done: {}, sound: true, voice: true, cycle: 0, medMin: 5, warmMin: 3, exSec: 60, level: 'beginner', week: null, custom: null, start: null, log: {} }, load());
+export const S = Object.assign({ done: {}, sound: true, voice: true, cycle: 0, medMin: 5, warmMin: 3, exSec: 60, level: 'beginner', week: null, custom: null, start: null, log: {} }, extraDefaults(), load());
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
 
 /* transient UI state: view, picked block, entrance-animation flag, last progress % */
@@ -41,6 +42,24 @@ export function streak() {
 }
 
 export const fmt = sec => `${Math.floor(sec / 60)}:${pad(sec % 60)}`;
+
+/* every 5th week is a lighter deload week */
+export const isDeload = () => S.deload !== false && weekN() % 5 === 0;
+
+/* longest run of trained days; rest days never break it */
+export function bestStreak() {
+  const ks = Object.keys(S.done).filter(k => S.done[k]).sort();
+  if (!ks.length) return 0;
+  const [y, m, dd] = ks[0].split('-').map(Number);
+  const d = new Date(y, m - 1, dd), end = today();
+  let run = 0, top = 0;
+  while (d <= end) {
+    if (S.done[keyOf(d)]) { run++; top = Math.max(top, run); }
+    else if (kindOf(d) !== 'R') run = 0;
+    d.setDate(d.getDate() + 1);
+  }
+  return top;
+}
 export const resetPlan = () => { S.done = {}; S.log = {}; S.start = keyOf(today()); save(); };
 
 /* personal best per metric (from logged sessions) and sessions finished since Monday */
