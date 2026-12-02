@@ -10,7 +10,7 @@ DIRECTORY
 ENTRY-POINTS
  index.html — shell, loads tailwind CDN, css/app.css, js/main.js (type=module)
  js/main.js — wires modules, setInterval(tick,250), rAF paint loop, registers sw.js
- sw.js — network-first fetch, cache fallback, cache bt-v5 (update A list when adding files)
+ sw.js — network-first fetch, cache fallback, cache bt-v6 (update A list when adding files)
  manifest.webmanifest → icon.svg
  serve: python -m http.server (modules and SW need http, not file://)
 
