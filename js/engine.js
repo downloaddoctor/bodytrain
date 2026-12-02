@@ -2,7 +2,7 @@
 import { S, UI, keyOf, today, dayKey, save } from './state.js';
 import { WARM } from './data.js';
 import { block, LIB } from './plan.js';
-import { autoSync } from './extras.js';
+import { autoSync, waterAfterTraining } from './extras.js';
 import { parse, adapt } from './coach.js';
 import { unlock, beep, tickSnd, goSnd, fanfare, say, buzz, lockScreen, freeScreen } from './audio.js';
 
@@ -27,7 +27,11 @@ export function buildStages(k) {
       st.push({ k: 'ex', title: ex.name, desc: ex.note, target: ex.target, pose: ex.icon, plan: parse(ex), dur: S.exSec || 60, min: ex.min, fin: /^finisher/i.test(ex.name) });
     });
   }
-  st.push({ k: 'eat', title: 'Breakfast', desc: 'Eat within 30–60 minutes of training.', icon: 'utensils', manual: true, cta: 'Finish routine' });
+  if (k !== 'R') {
+    st.push({ k: 'cool', title: 'Rest and cool down', desc: 'Sit or lie down, breathe slowly and sip water. Let your heart rate settle before anything else.', icon: 'moon', pose: 'rest', dur: S.coolMin * 60 });
+    st.push({ k: 'fresh', title: 'Brush, bathe, freshen up', desc: 'Brush your teeth, take a bath or shower, put on clean clothes.', icon: 'droplet', dur: S.freshMin * 60 });
+  }
+  st.push({ k: 'eat', title: 'Breakfast', desc: 'Sit down and eat slowly. Protein first.', icon: 'utensils', dur: S.eatMin * 60 });
   return st;
 }
 
@@ -59,6 +63,7 @@ export function enter(i, base) {
   } else {
     beep(s.k === 'med' ? 528 : 740, s.k === 'med' ? 0.9 : 0.2);
     say(s.k === 'ready' ? 'Get in position. ' + s.desc : s.title);
+    if (s.k === 'cool') waterAfterTraining();
   }
   UI.fresh = true;
   hooks.render();

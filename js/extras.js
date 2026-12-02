@@ -60,6 +60,7 @@ export function settingsHtml() {
   const r = S.remind || {}, sup = typeof Notification !== 'undefined';
   return `<section class='mt-6 space-y-2'>${h3('Training')}<div class='flex gap-2'>${tg('dl', 'activity', 'Deload every 5th week', S.deload !== false)}</div></section>
   <section class='mt-6 space-y-2'>${h3('Reminder')}<div class='flex items-center gap-2'>${tg('rem', 'flame', 'Daily reminder', !!r.on)}<input data-f='remtime' type='time' value='${esc(r.time || '07:00')}' class='rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-sm font-bold text-white' /></div><p class='text-xs text-slate-500'>${sup ? 'Shows at that time while the app is open or installed.' : 'Notifications are not supported in this browser.'}</p></section>
+  <section class='mt-6 space-y-2'>${h3('Water reminder')}<div class='flex gap-2'>${tg('wrem', 'droplet', 'Remind me to drink', !!(S.waterRem && S.waterRem.on))}</div><div class='flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3'><span class='text-sm'>Every</span><div class='flex items-center gap-3'><button data-act='wev-' class='h-8 w-8 rounded-full bg-white/10 font-bold'>−</button><span class='w-16 text-center text-sm font-bold tabular-nums'>${(S.waterRem && S.waterRem.every) || 60} min</span><button data-act='wev+' class='h-8 w-8 rounded-full bg-white/10 font-bold'>+</button></div></div><p class='text-xs text-slate-500'>Between 07:00 and 22:00 until you log 8 glasses. Also reminds you right after training. Works while the app is open or installed.</p></section>
   <section class='mt-6 space-y-2'>${h3('Cloud sync (optional)')}<input data-f='syncurl' type='url' placeholder='https://your-endpoint/bodytrain.json' value='${esc((S.sync && S.sync.url) || '')}' class='w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white' /><div class='flex gap-2'><button data-act='sync-up' class='flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold'>Upload</button><button data-act='sync-dn' class='flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold'>Download</button></div><p class='text-xs text-slate-500'>Use your own endpoint that accepts PUT and GET of JSON. Nothing leaves this device until you set one.</p></section>`;
 }
 
@@ -85,6 +86,48 @@ function checkReminder() {
   const fallback = () => { try { new Notification('BodyTrain', o); } catch (e) { /* ignore */ } };
   if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(g => (g ? g.showNotification('BodyTrain', o) : fallback())).catch(fallback);
   else fallback();
+}
+
+/* generic notification: service worker first, plain Notification as fallback */
+export function notify(title, body, tag) {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  const o = { body, icon: 'icon.svg', tag };
+  const fallback = () => { try { new Notification(title, o); } catch (e) { /* ignore */ } };
+  if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(g => (g ? g.showNotification(title, o) : fallback())).catch(fallback);
+  else fallback();
+}
+
+/* water reminders: repeat every S.waterRem.every minutes from 07:00 to 22:00 until 8 glasses are logged */
+export function toggleWater() {
+  const w = S.waterRem;
+  if (w.on) { w.on = false; save(); return Promise.resolve(); }
+  if (typeof Notification === 'undefined') { toast('Notifications are not supported here'); return Promise.resolve(); }
+  return Notification.requestPermission().then(p => {
+    w.on = p === 'granted';
+    w.last = Date.now();
+    save();
+    if (w.on) notify('💧 Water reminders on', 'Next reminder in ' + w.every + ' min.', 'bt-water');
+    else toast('Notification permission was not granted');
+  });
+}
+
+function checkWater() {
+  const w = S.waterRem;
+  if (!w || !w.on) return;
+  const now = today(), h = now.getHours(), c = S.water[keyOf(now)] || 0;
+  if (h < 7 || h >= 22 || c >= 8 || Date.now() - (w.last || 0) < w.every * 60000) return;
+  w.last = Date.now();
+  save();
+  notify('💧 Drink water', 'Glass ' + (c + 1) + ' of 8. Log it in BodyTrain when done.', 'bt-water');
+}
+
+/* called when the cool-down stage starts: rehydrate now, then the interval reminders continue */
+export function waterAfterTraining() {
+  const w = S.waterRem;
+  if (!w || !w.on) return;
+  w.last = Date.now();
+  save();
+  notify('💧 Great work', 'Drink a glass of water now, then rest.', 'bt-water');
 }
 
 /* cloud sync against the user's own JSON endpoint */
@@ -211,6 +254,7 @@ export function initExtras(render) {
       save();
     }
   });
-  setInterval(checkReminder, 30000);
+  setInterval(() => { checkReminder(); checkWater(); }, 30000);
+  checkWater();
   checkReminder();
 }

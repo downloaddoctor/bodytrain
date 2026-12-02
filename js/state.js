@@ -1,6 +1,6 @@
 /* Persistent settings, UI state and date helpers */
 const KEY = 'bt:v1';
-export const extraDefaults = () => ({ restSec: 10, deload: true, vol: {}, rpe: {}, body: {}, photos: [], water: {}, protein: {}, remind: { on: false, time: '07:00', last: '' }, sync: { url: '' }, lastBackup: '' });
+export const extraDefaults = () => ({ restSec: 10, deload: true, vol: {}, rpe: {}, body: {}, photos: [], water: {}, protein: {}, remind: { on: false, time: '07:00', last: '' }, sync: { url: '' }, lastBackup: '', coolMin: 5, freshMin: 20, eatMin: 20, waterRem: { on: false, every: 60, last: 0 } });
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
 
 export const S = Object.assign({ done: {}, sound: true, voice: true, cycle: 0, medMin: 5, warmMin: 3, exSec: 60, level: 'beginner', week: null, custom: null, start: null, log: {} }, extraDefaults(), load());

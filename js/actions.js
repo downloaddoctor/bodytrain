@@ -2,7 +2,7 @@
 import { S, UI, save, resetPlan, keyOf, today, best, weekKeys } from './state.js';
 import { ensure, resetBlock, setLevel, defReps, maxReps, LIB } from './plan.js';
 import { suggestion } from './stats.js';
-import { toast, toggleReminder, syncUp, syncDown, pickPhoto, shareCard } from './extras.js';
+import { toast, toggleReminder, toggleWater, syncUp, syncDown, pickPhoto, shareCard } from './extras.js';
 import { LADDER } from './data.js';
 import { R, cur, enter, startRun } from './engine.js';
 import { render } from './views.js';
@@ -29,6 +29,7 @@ export const moveTo = (f, to) => {
 const bump = (key, el) => {
   const k = keyOf(today()), o = S[key];
   o[k] = Math.max(0, (o[k] || 0) + +el.dataset.d);
+  if (key === 'water' && +el.dataset.d > 0 && S.waterRem) S.waterRem.last = Date.now();
   save(); render();
 };
 
@@ -62,6 +63,15 @@ const ACT = {
   },
   'rest-': () => tweak('restSec', -5, 0, 60),
   'rest+': () => tweak('restSec', 5, 0, 60),
+  'cool-': () => tweak('coolMin', -1, 1, 30),
+  'cool+': () => tweak('coolMin', 1, 1, 30),
+  'fresh-': () => tweak('freshMin', -5, 5, 90),
+  'fresh+': () => tweak('freshMin', 5, 5, 90),
+  'eat-': () => tweak('eatMin', -5, 5, 90),
+  'eat+': () => tweak('eatMin', 5, 5, 90),
+  wrem: () => { toggleWater().then(render); },
+  'wev-': () => { S.waterRem.every = Math.max(15, S.waterRem.every - 15); save(); render(); },
+  'wev+': () => { S.waterRem.every = Math.min(180, S.waterRem.every + 15); save(); render(); },
   start: () => startRun(),
   home: () => go('home'),
   plan: () => go('plan'),

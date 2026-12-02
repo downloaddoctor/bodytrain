@@ -14,6 +14,8 @@ export function importJson(txt) {
     if (!S.sync || typeof S.sync !== 'object') S.sync = { url: '' };
     if (typeof S.restSec !== 'number' || !isFinite(S.restSec)) S.restSec = 10;
     if (typeof S.lastBackup !== 'string') S.lastBackup = '';
+    ['coolMin', 'freshMin', 'eatMin'].forEach(k => { if (typeof S[k] !== 'number' || !isFinite(S[k])) S[k] = extraDefaults()[k]; });
+    if (!S.waterRem || typeof S.waterRem !== 'object') S.waterRem = extraDefaults().waterRem;
     if (typeof S.start !== 'string') S.start = keyOf(today());
     if (!S.log || typeof S.log !== 'object') S.log = {};
     ['medMin', 'warmMin', 'exSec'].forEach(k => { if (typeof S[k] !== 'number' || !isFinite(S[k])) S[k] = { medMin: 5, warmMin: 3, exSec: 60 }[k]; });

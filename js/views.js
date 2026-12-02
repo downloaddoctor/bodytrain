@@ -23,7 +23,7 @@ function navBar() {
 function homeView() {
   const k = UI.sel || dayKey(), m = block(k), c = COLORS[k], fd = FOOD_DAYS[foodDay()], n = m.exercises.length, es = S.exSec || 60;
   const doneToday = !!S.done[keyOf(today())];
-  const total = Math.round(2 + S.medMin + (k === 'R' ? 0 : S.warmMin + 0.25 + n * es / 60));
+  const total = Math.round(2 + S.medMin + S.eatMin + (k === 'R' ? 0 : S.warmMin + 0.25 + n * es / 60 + S.coolMin + S.freshMin));
   const chips = ['A', 'B', 'C', 'R'].map(x => `<button data-act='pick' data-v='${x}' class='rounded-full border px-1 py-1.5 text-center text-xs font-bold ${x === k ? COLORS[x].bg + ' border-transparent text-white' : 'border-white/15 text-slate-300'}'>${x === 'R' ? 'Rest' : 'Block ' + x}</button>`).join('');
   const glance = [
     ['droplet', 'Wake up', 'Water first', 'tap'],
@@ -31,7 +31,7 @@ function homeView() {
   ].concat(k === 'R' ? [] : [
     ['activity', 'Warm-up', 'Arm circles + leg swings', S.warmMin + ' min'],
     ['flame', 'Training', n + ' exercises · ' + es + 's each · auto beeps', Math.round(n * es / 60) + ' min']
-  ]).concat([['utensils', 'Breakfast', 'Within 30–60 min', 'tap']]);
+  ]).concat(k === 'R' ? [] : [['moon', 'Rest and cool down', 'Sip water, breathe, let your heart settle', S.coolMin + ' min'], ['droplet', 'Brush and bathe', 'Teeth, shower, clean clothes', S.freshMin + ' min']]).concat([['utensils', 'Breakfast', 'Eat slowly, protein first', S.eatMin + ' min']]);
   return `
   <header class='${rz()}' style='--i:0'>
     <p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Day ${dayN()} · Week ${weekN()} · 🔥 ${streak()} streak</p>
@@ -83,6 +83,9 @@ function settingsView() {
     ${stepper('Warm-up', 'warm', S.warmMin)}
     ${stepper('Each exercise', 'sec', S.exSec || 60, 's')}
     ${stepper('Rest between', 'rest', S.restSec, 's')}
+    ${stepper('Cool-down rest', 'cool', S.coolMin)}
+    ${stepper('Brush and bathe', 'fresh', S.freshMin)}
+    ${stepper('Eating time', 'eat', S.eatMin)}
   </section>
   ${settingsHtml()}
   <section class='space-y-2'>
@@ -134,6 +137,8 @@ function coachBlock(s) {
   return `<div class='coach mt-3 text-center'><div id='phase' class='text-3xl font-extrabold tracking-widest'>&nbsp;</div><div id='cnt' class='text-6xl font-extrabold tabular-nums'>&nbsp;</div><p id='sub' class='mt-1 text-sm text-slate-400'>&nbsp;</p><div class='mt-2 flex flex-wrap justify-center gap-1.5'>${dots}</div></div>`;
 }
 
+const mealsBox = () => { const fd = FOOD_DAYS[foodDay()]; return `<div class='mx-auto mt-4 max-w-sm space-y-1.5 rounded-2xl border border-white/10 bg-white/5 p-4 text-left text-sm'><p class='font-bold'>${fd.title}</p>${fd.meals.map(x => `<p><span class='text-slate-400'>${x.t}</span> · ${x.d}</p>`).join('')}</div>`; };
+
 function runView() {
   const s = cur(), n = R.stages.length, c = COLORS[R.key];
   const pct = Math.round((R.i / n) * 100), from = UI.prevPct;
@@ -163,11 +168,11 @@ function runView() {
     ${s.k === 'ex' ? coachBlock(s) : ''}
     <p id='cue' class='mt-3 text-center ${isMed ? 'text-xl font-bold ' + c.t : 'text-slate-300'}'>${isMed ? breathText(elapsed) : s.desc}</p>
     ${isMed ? `<p class='mx-auto mt-2 max-w-xs text-center text-xs text-slate-500'>${s.desc}</p>` : ''}
+    ${s.k === 'eat' ? mealsBox() : ''}
     ${s.k === 'ex' ? `<div class='mt-4 flex justify-center gap-1.5'>${Array.from({ length: 10 }, (_, i) => `<span class='h-2 w-2 rounded-full' style='background:${i + 1 < s.min ? c.hex : i + 1 === s.min ? '#fff' : 'rgba(255,255,255,.15)'}'></span>`).join('')}</div>` : ''}
     ${next ? `<p class='mt-4 text-center text-xs text-slate-500'>Next: <span class='font-semibold text-slate-300'>${next.title}</span></p>` : ''}`;
   } else {
-    const fd = FOOD_DAYS[foodDay()];
-    const meals = s.k === 'eat' ? `<div class='mx-auto mt-5 max-w-sm space-y-1.5 rounded-2xl border border-white/10 bg-white/5 p-4 text-left text-sm'><p class='font-bold'>${fd.title}</p>${fd.meals.map(x => `<p><span class='text-slate-400'>${x.t}</span> · ${x.d}</p>`).join('')}</div>` : '';
+    const meals = '';
     body = `
     <div class='mt-10 text-center'>
       <span class='float mx-auto flex h-32 w-32 items-center justify-center rounded-full ${c.card} border ${c.t}'>${I(s.icon, 'h-16 w-16', 1.6)}</span>
