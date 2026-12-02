@@ -30,7 +30,6 @@ button.h-9.w-9 { width: 2.75rem; height: 2.75rem; }
 body:has(.dock) { overflow: hidden; height: 100dvh; overscroll-behavior: none; }
 body:has(.dock) #app { height: 100dvh; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; }
 body:has(.dock) #app::-webkit-scrollbar { display: none; }
-html, body { overflow-x: hidden; overscroll-behavior-y: none; }
 @media (max-height: 680px) { #app { padding-bottom: 8.5rem; } #app h2 { font-size: 1.25rem; } #tm { margin-top: .25rem; } }
 body {
   background: radial-gradient(120% 60% at 50% -10%, rgba(99, 102, 241, .20), transparent 60%), #020617;
