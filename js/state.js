@@ -6,7 +6,7 @@ export const S = Object.assign({ done: {}, sound: true, voice: true, cycle: 0, m
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
 
 /* transient UI state: view, picked block, entrance-animation flag, last progress % */
-export const UI = { view: 'home', sel: null, fresh: true, prevPct: 0 };
+export const UI = { view: 'home', sel: null, fresh: true, prevPct: 0, month: 0 };
 
 export const pad = n => String(n).padStart(2, '0');
 export const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -16,7 +16,7 @@ if (!S.start) { S.start = keyOf(today()); save(); }
 
 export const startNo = () => { const [y, m, d] = S.start.split('-').map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 864e5); };
 export const dayN = () => Math.max(1, dayNo(today()) - startNo() + 1);
-export const weekN = () => Math.min(4, Math.ceil(Math.min(dayN(), 28) / 7));
+export const weekN = () => Math.ceil(dayN() / 7);
 export const foodDay = (off = 0) => (((dayNo(today()) + off + S.cycle) % 2) + 2) % 2;
 export const dayKey = (off = 0) => {
   const d = today();

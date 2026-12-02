@@ -1,5 +1,5 @@
 /* Markup for every screen + per-frame ring painter */
-import { S, UI, keyOf, today, dayN, weekN, foodDay, dayKey, streak, fmt, startNo, pad, best, weekCount } from './state.js';
+import { S, UI, keyOf, today, dayN, weekN, foodDay, dayKey, streak, fmt, best, weekCount } from './state.js';
 import { BLOCKS, META, WEEK, FOOD_DAYS, LADDER, RULES, COLORS } from './data.js';
 import { I, figure } from './icons.js';
 import { R, cur, leftNow } from './engine.js';
@@ -29,7 +29,7 @@ function homeView() {
   ]).concat([['utensils', 'Breakfast', 'Within 30–60 min', 'tap']]);
   return `
   <header class='${rz()}' style='--i:0'>
-    <p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Day ${Math.min(dayN(), 30)} of 30 · Week ${weekN()} · 🔥 ${streak()} streak</p>
+    <p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Day ${dayN()} · Week ${weekN()} · 🔥 ${streak()} streak</p>
     <h1 class='mt-1 text-3xl font-extrabold tracking-tight'>${today().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</h1>
   </header>
   <section class='card-hero mt-5 rounded-3xl border ${c.card} p-5 ${rz()}' style='--i:1'>
@@ -78,8 +78,9 @@ function settingsView() {
   </section>
   <section class='mt-6 space-y-2 ${rz()}' style='--i:3'>
     <h3 class='mb-1 text-sm font-bold uppercase tracking-wider text-slate-400'>Plan</h3>
-    <p class='text-xs text-slate-400'>Started ${S.start} · Day ${Math.min(dayN(), 30)} of 30</p>
-    <button data-act='reset' class='mt-2 flex items-center gap-2 text-xs font-semibold text-slate-500'>${I('restart', 'h-4 w-4')} Restart 30-day plan from today</button>
+    <p class='text-xs text-slate-400'>Started ${S.start} · Day ${dayN()}</p>
+    <div class='flex gap-2'><button data-act='backup' class='flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold'>${I('list', 'h-4 w-4')} Backup</button><button data-act='restore' class='flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold'>${I('restart', 'h-4 w-4')} Restore</button></div>
+    <button data-act='reset' class='mt-2 flex items-center gap-2 text-xs font-semibold text-slate-500'>${I('restart', 'h-4 w-4')} Restart plan from today</button>
   </section>
   ${navBar()}`;
 }
@@ -100,11 +101,16 @@ function bestStreak() {
 
 function streakView() {
   const total = Object.values(S.done).filter(Boolean).length;
-  const dots = Array.from({ length: 30 }, (_, i) => {
-    const d = new Date(startNo() * 864e5 + i * 864e5);
-    const key = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  const now = today(), [sy, sm] = S.start.split('-').map(Number);
+  const minM = (sy - now.getFullYear()) * 12 + (sm - 1 - now.getMonth());
+  UI.month = Math.max(minM, Math.min(0, UI.month));
+  const first = new Date(now.getFullYear(), now.getMonth() + UI.month, 1);
+  const lead = (first.getDay() + 6) % 7, dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const tk = keyOf(now), title = first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const cal = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span class='text-center text-xs font-bold text-slate-500'>${x}</span>`).join('') + '<span></span>'.repeat(lead) + Array.from({ length: dim }, (_, i) => {
+    const key = keyOf(new Date(first.getFullYear(), first.getMonth(), i + 1));
     const ok = S.done[key];
-    return `<span class='pop flex h-9 w-9 items-center justify-center rounded-lg text-[11px] font-bold ${ok ? 'bg-emerald-500 text-white' : i + 1 === dayN() ? 'border border-indigo-400 text-indigo-300' : 'bg-white/5 text-slate-500'}' style='--i:${i}'>${i + 1}</span>`;
+    return `<span class='pop flex h-10 items-center justify-center rounded-lg text-xs font-bold ${ok ? 'bg-emerald-500 text-white' : key === tk ? 'border border-indigo-400 text-indigo-300' : key < S.start ? 'bg-white/5 text-slate-600' : 'bg-white/5 text-slate-500'}' style='--i:${i}'>${i + 1}</span>`;
   }).join('');
   const stat = (v, label) => `<div class='rounded-xl bg-white/5 px-2 py-3 text-center'><p class='text-2xl font-extrabold tabular-nums'>${v}</p><p class='text-xs text-slate-400'>${label}</p></div>`;
   return `
@@ -116,8 +122,8 @@ function streakView() {
   </section>
   <section class='mt-4 grid grid-cols-3 gap-2 ${rz()}' style='--i:2'>${stat(bestStreak(), 'Best streak')}${stat(total, 'Total done')}${stat(weekCount() + '/6', 'This week')}</section>
   <section class='mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 ${rz()}' style='--i:3'>
-    <p class='mb-3 text-xs font-bold uppercase tracking-wider text-slate-400'>30-day progress</p>
-    <div class='flex flex-wrap gap-1.5'>${dots}</div>
+    <div class='mb-3 flex items-center justify-between'><button data-act='cal-' class='flex h-9 w-9 items-center justify-center rounded-full bg-white/10 ${UI.month <= minM ? 'opacity-30' : ''}'>${I('prev', 'h-5 w-5')}</button><p class='text-sm font-bold uppercase tracking-wider text-slate-300'>${title}</p><button data-act='cal+' class='flex h-9 w-9 items-center justify-center rounded-full bg-white/10 ${UI.month >= 0 ? 'opacity-30' : ''}'>${I('next', 'h-5 w-5')}</button></div>
+    <div class='grid grid-cols-7 gap-1.5'>${cal}</div>
   </section>
   <p class='mt-4 text-center text-xs text-slate-500'>Sundays are rest days and never break the streak</p>
   ${navBar()}`;
@@ -202,21 +208,21 @@ function doneView() {
   const tk = dayKey(1), tf = FOOD_DAYS[foodDay(1)];
   const td = S.log[keyOf(today())] || {};
   const logRows = LADDER.map((L, i) => `<div class='flex items-center justify-between py-1.5'><span class='text-sm'>${L.metric} <span class='text-xs text-slate-400'>${L.unit}</span></span><div class='flex items-center gap-3'><button data-act='log' data-i='${i}' data-d='-1' class='h-8 w-8 rounded-full bg-white/10 font-bold'>−</button><span id='lg-${i}' class='w-10 text-center font-bold tabular-nums'>${td[L.metric] ?? (best(L.metric) || L.start)}</span><button data-act='log' data-i='${i}' data-d='1' class='h-8 w-8 rounded-full bg-white/10 font-bold'>+</button></div></div>`).join('');
-  const dots = Array.from({ length: 30 }, (_, i) => {
-    const d = new Date(startNo() * 864e5 + i * 864e5);
-    const key = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-    const ok = S.done[key];
-    return `<span class='pop flex h-8 w-8 items-center justify-center rounded-lg text-[10px] font-bold ${ok ? 'bg-emerald-500 text-white' : i + 1 === dayN() ? 'border border-indigo-400 text-indigo-300' : 'bg-white/5 text-slate-500'}' style='--i:${i}'>${i + 1}</span>`;
+  const dots = Array.from({ length: 28 }, (_, i) => {
+    const d = today();
+    d.setDate(d.getDate() - (27 - i));
+    const ok = S.done[keyOf(d)];
+    return `<span class='pop flex h-8 w-8 items-center justify-center rounded-lg text-[10px] font-bold ${ok ? 'bg-emerald-500 text-white' : i === 27 ? 'border border-indigo-400 text-indigo-300' : 'bg-white/5 text-slate-500'}' style='--i:${i}'>${d.getDate()}</span>`;
   }).join('');
   return `
   ${UI.fresh ? `<div class='confetti'>${confetti()}</div>` : ''}
   <div class='mt-10 text-center'>
     <div class='trophy text-7xl'>🏆</div>
     <h1 class='mt-4 text-3xl font-extrabold ${rz()}' style='--i:3'>Routine complete!</h1>
-    <p class='mt-2 text-slate-400 ${rz()}' style='--i:4'>Day ${Math.min(dayN(), 30)} of 30 · 🔥 ${streak()} day streak</p>
+    <p class='mt-2 text-slate-400 ${rz()}' style='--i:4'>Day ${dayN()} · 🔥 ${streak()} day streak</p>
   </div>
   <section class='mt-8 rounded-2xl border border-white/10 bg-white/5 p-4 ${rz()}' style='--i:5'>
-    <p class='mb-3 text-xs font-bold uppercase tracking-wider text-slate-400'>30-day progress</p>
+    <p class='mb-3 text-xs font-bold uppercase tracking-wider text-slate-400'>Last 28 days</p>
     <div class='flex flex-wrap gap-1.5'>${dots}</div>
   </section>
   <section class='mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm ${rz()}' style='--i:6'>
@@ -247,12 +253,12 @@ function planView() {
       <div class='flex items-end gap-3'>${[1, 2, 3, 4].map(w => {
     const val = Math.round(L.start + (L.end - L.start) * (w / 4));
     const h = Math.max(12, Math.round((val / L.end) * 100));
-    return `<div class='flex flex-1 flex-col items-center gap-1'><span class='text-xs font-bold'>${val}</span><div class='flex h-16 w-full items-end overflow-hidden rounded-t-lg bg-white/5'><div class='w-full rounded-t-lg' style='height:${h}%;background:${L.color};opacity:${w === weekN() ? 1 : 0.4}'></div></div><span class='text-xs ${w === weekN() ? 'font-bold text-white' : 'text-slate-500'}'>W${w}</span></div>`;
+    return `<div class='flex flex-1 flex-col items-center gap-1'><span class='text-xs font-bold'>${val}</span><div class='flex h-16 w-full items-end overflow-hidden rounded-t-lg bg-white/5'><div class='w-full rounded-t-lg' style='height:${h}%;background:${L.color};opacity:${w === Math.min(4, weekN()) ? 1 : 0.4}'></div></div><span class='text-xs ${w === Math.min(4, weekN()) ? 'font-bold text-white' : 'text-slate-500'}'>W${w}</span></div>`;
   }).join('')}</div>
     </div>`).join('');
   const rules = RULES.map(r => `<li class='flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm'><span class='mt-0.5 text-emerald-400'>${I('check', 'h-5 w-5', 2.4)}</span><span>${r}</span></li>`).join('');
   return `
-  <header class='${rz()}'><p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Reference</p><h1 class='mt-1 text-3xl font-extrabold tracking-tight'>30-Day Plan</h1></header>
+  <header class='${rz()}'><p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Reference</p><h1 class='mt-1 text-3xl font-extrabold tracking-tight'>Your Plan</h1></header>
   <div class='${rz()}' style='--i:1'><h2 class='mb-3 mt-6 text-lg font-bold'>📅 The Week</h2><div class='grid grid-cols-7 gap-1.5'>${week}</div></div>
   <div class='${rz()}' style='--i:2'><h2 class='mb-3 mt-8 text-lg font-bold'>🏋️ Your 3 Ten-Minute Blocks</h2><div class='space-y-4'>${blocks}</div></div>
   <div class='${rz()}' style='--i:3'><h2 class='mb-3 mt-8 text-lg font-bold'>🍽️ 2-Day Food Cycle</h2><div class='space-y-3'>${food}</div></div>

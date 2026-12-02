@@ -4,6 +4,7 @@ import { LADDER } from './data.js';
 import { R, cur, enter, startRun } from './engine.js';
 import { render } from './views.js';
 import { unlock, beep, stopSpeech, freeScreen } from './audio.js';
+import { exportJson, importJson } from './backup.js';
 
 const go = v => { UI.view = v; UI.fresh = true; window.scrollTo(0, 0); render(); };
 const tweak = (key, d, min, max) => { S[key] = Math.min(max, Math.max(min, S[key] + d)); save(); render(); };
@@ -13,7 +14,9 @@ const ACT = {
   home: () => go('home'),
   plan: () => go('plan'),
   settings: () => go('settings'),
-  streak: () => go('streak'),
+  streak: () => { UI.month = 0; go('streak'); },
+  'cal-': () => { UI.month--; render(); },
+  'cal+': () => { UI.month++; render(); },
   pick: el => { UI.sel = el.dataset.v; render(); },
   food: () => { S.cycle = 1 - S.cycle; save(); render(); },
   snd: () => { S.sound = !S.sound; save(); if (S.sound) { unlock(); beep(880, 0.1); } render(); },
@@ -45,8 +48,18 @@ const ACT = {
     go('home');
   },
   again: () => { UI.sel = null; go('home'); },
+  backup: () => {
+    const t = exportJson();
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => alert('Backup copied to clipboard'), () => prompt('Copy your backup:', t));
+    else prompt('Copy your backup:', t);
+  },
+  restore: () => {
+    const t = prompt('Paste your backup JSON:');
+    if (t === null) return;
+    if (importJson(t)) { alert('Backup restored'); render(); } else alert('Invalid backup');
+  },
   reset: () => {
-    if (!confirm('Restart the 30-day plan from today? Progress will be cleared.')) return;
+    if (!confirm('Restart the plan from today? Progress will be cleared.')) return;
     resetPlan(); render();
   }
 };

@@ -1,5 +1,5 @@
 PROJECT
- BodyTrain — static multi-file ES-module PWA, 30-day bodyweight plan with auto-timed guided routine
+ BodyTrain — static multi-file ES-module PWA, endless bodyweight plan with auto-timed guided routine
  no build step, no backend, no package manager
 
 DIRECTORY
@@ -10,13 +10,13 @@ DIRECTORY
 ENTRY-POINTS
  index.html — shell, loads tailwind CDN, css/app.css, js/main.js (type=module)
  js/main.js — wires modules, setInterval(tick,250), rAF paint loop, registers sw.js
- sw.js — network-first fetch, cache fallback, cache bt-v6 (update A list when adding files)
+ sw.js — network-first fetch, cache fallback, cache bt-v8 (update A list when adding files)
  manifest.webmanifest → icon.svg
  serve: python -m http.server (modules and SW need http, not file://)
 
 MODULES
  css/app.css — mobile overrides (17px root, 44px+ touch targets, stronger contrast, .dock fixed run controls, fluid #phase/#cnt), body gradient, keyframes: rise stage-in pop trophy bar breathe float urgent confetti
- js/state.js — S (persisted), UI (view, sel, fresh, prevPct), date helpers, streak, resetPlan, best(metric), weekCount
+ js/state.js — S (persisted), UI (view, sel, fresh, prevPct, month); weekN uncapped, date helpers, streak, resetPlan, best(metric), weekCount
  js/data.js — COLORS BLOCKS META WEEK FOOD_DAYS LADDER RULES WARM
  js/icons.js — I() line icons; figure() stick figures; animateFigures(ms) tweens frameA→frameB each rAF
  js/audio.js — beep, say, buzz, unlock, wake lock
@@ -24,6 +24,7 @@ MODULES
  js/engine.js — R state, buildStages, startRun, enter(i, base), finish, tick; hooks.render injected
  js/views.js — home/run/done/plan/settings/streak markup, navBar (Today Streak Plan Settings), render(), paintRun() per-frame ring + clock + breathing label
  js/actions.js — ACT map + bind() delegated click on data-act
+ js/backup.js — exportJson/importJson of S (clipboard backup, prompt restore); used by actions
 
 ARCHITECTURE
  import graph: main → engine, views, icons, audio, actions, state; views → engine; engine → audio, data, state
