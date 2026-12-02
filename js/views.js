@@ -7,7 +7,7 @@ import { R, cur, leftNow, flexEl } from './engine.js';
 import { beep } from './audio.js';
 import { adapt } from './coach.js';
 import { statsSections } from './stats.js';
-import { homeHtml, rpeHtml, settingsHtml } from './extras.js';
+import { homeHtml, rpeHtml, settingsHtml, mealsHtml } from './extras.js';
 
 const CIRC = 603.2;
 const rz = () => (UI.fresh ? 'rise' : '');
@@ -59,7 +59,7 @@ function homeView() {
   ${homeHtml(fd)}
   <section class='mt-6 rounded-2xl border ${fd.color} p-4 ${rz()}' style='--i:4'>
     <div class='flex items-center justify-between'><h3 class='inline-flex items-center gap-2 font-bold'>${I('utensils', 'h-4 w-4')} ${fd.title}</h3><span class='rounded-full bg-white/10 px-3 py-1 text-xs font-semibold'>${fd.protein}</span></div>
-    <div class='mt-3 space-y-1.5 text-sm'>${fd.meals.map(x => `<p><span class='inline-flex items-center gap-1 text-slate-400'>${I(x.i, 'h-4 w-4')}${x.t}</span> · ${x.d}</p>`).join('')}</div>
+    ${mealsHtml(fd)}
     <button data-act='food' class='mt-3 text-xs font-semibold text-indigo-300 underline'>Wrong food day? Switch</button>
   </section>
   ${navBar()}`;
@@ -139,7 +139,7 @@ const flexFrac = s => (s.sug && R.go ? Math.min(1, flexEl() / s.sug) : 0);
 const flexNote = s => `<p class='mt-1 text-center text-xs font-bold uppercase tracking-widest text-slate-400'>${R.go ? (s.sug ? 'Take your time · suggested ' + fmt(s.sug) : 'Stop when you cannot continue') : 'No fixed time · tap Start'}</p>`;
 const flexCtl = s => `<div class='mt-8 flex gap-3'><button data-act='prev' class='flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 ${R.i === 0 ? 'opacity-30' : ''}'>${I('prev', 'h-6 w-6')}</button><button data-act='${R.go ? 'next' : 'fgo'}' class='flex flex-1 items-center justify-center gap-2 rounded-2xl ${COLORS[R.key].bg} py-4 text-lg font-extrabold text-white shadow-lg'>${I(R.go ? 'check' : 'play', 'h-6 w-6')} ${R.go ? (s.k === 'ex' ? 'Stop · I am done' : 'Finished') : 'Start'}</button></div>`;
 
-const mealsBox = () => { const fd = FOOD_DAYS[foodDay()]; return `<div class='mx-auto mt-4 max-w-sm space-y-1.5 rounded-2xl border border-white/10 bg-white/5 p-4 text-left text-sm'><p class='font-bold'>${fd.title}</p>${fd.meals.map(x => `<p><span class='text-slate-400'>${x.t}</span> · ${x.d}</p>`).join('')}</div>`; };
+const mealsBox = () => { const fd = FOOD_DAYS[foodDay()]; return `<div class='mx-auto mt-4 max-w-sm rounded-2xl border border-white/10 bg-white/5 p-4 text-left'><p class='font-bold'>${fd.title}</p>${mealsHtml(fd)}</div>`; };
 
 function runView() {
   const s = cur(), n = R.stages.length, c = COLORS[R.key];

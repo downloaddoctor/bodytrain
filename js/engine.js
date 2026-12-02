@@ -2,7 +2,7 @@
 import { S, UI, keyOf, today, dayKey, save } from './state.js';
 import { WARM } from './data.js';
 import { block, LIB } from './plan.js';
-import { autoSync, waterAfterTraining } from './extras.js';
+import { autoSync, waterAfterTraining, logWater, toggleMeal } from './extras.js';
 import { parse, adapt } from './coach.js';
 import { unlock, beep, tickSnd, goSnd, fanfare, say, buzz, lockScreen, freeScreen } from './audio.js';
 
@@ -63,6 +63,10 @@ export function startRun() {
 export function enter(i, base) {
   const s = R.stages[i], pv = R.stages[R.i];
   if (pv && pv.flex && R.go) pv.took = Math.round((Date.now() - R.t1) / 1000);
+  if (pv && i > R.i && !pv.counted) {
+    if (pv.k === 'wake') { pv.counted = true; logWater(1); }
+    if (pv.k === 'eat') { pv.counted = true; toggleMeal(0, true); }
+  }
   if (!s) { finish(); return; }
   R.i = i; R.paused = false; R.sec = null; R.cue = -1; R.t0 = performance.now(); R.go = false;
   if (s.dur) {

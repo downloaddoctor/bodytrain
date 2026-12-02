@@ -1,8 +1,9 @@
 /* Extras: water/protein tracker, notices, reminders, cloud sync, share card, photos, undo toast, drag reorder */
-import { S, save, keyOf, today, pad, isDeload, weekN, streak, best } from './state.js';
+import { S, save, keyOf, today, pad, isDeload, weekN, streak, best, foodDay } from './state.js';
 import { exportJson, importJson } from './backup.js';
 import { I, figure, animateFigures, wave } from './icons.js';
 import { sumVol } from './stats.js';
+import { FOOD_DAYS } from './data.js';
 
 const esc = s => String(s).replace(/[&<>']/g, c => '&#' + c.charCodeAt(0) + ';');
 const tg = (a, ic, label, on) => `<button data-act='${a}' class='flex flex-1 items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm'><span class='flex items-center gap-2'>${I(ic, 'h-4 w-4')}${label}</span><span class='font-bold ${on ? 'text-emerald-400' : 'text-slate-500'}'>${on ? 'On' : 'Off'}</span></button>`;
@@ -91,10 +92,10 @@ function checkReminder() {
 }
 
 /* generic notification: service worker first, plain Notification as fallback */
-export function notify(title, body, tag) {
+export function notify(title, body, tag, drink) {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-  const o = { body, icon: 'icon.svg', tag };
-  const fallback = () => { try { new Notification(title, o); } catch (e) { /* ignore */ } };
+  const o = drink ? { body, icon: 'icon.svg', tag, data: { drink: true }, actions: [{ action: 'drink', title: 'I drank (+1 glass)' }] } : { body, icon: 'icon.svg', tag };
+  const fallback = () => { try { const n = new Notification(title, o); if (drink) n.onclick = () => { window.focus(); logWater(1); }; } catch (e) { /* ignore */ } };
   if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(g => (g ? g.showNotification(title, o) : fallback())).catch(fallback);
   else fallback();
 }
@@ -120,7 +121,7 @@ function checkWater() {
   if (h < 7 || h >= 22 || c >= 8 || Date.now() - (w.last || 0) < w.every * 60000) return;
   w.last = Date.now();
   save();
-  notify('Drink water', 'Glass ' + (c + 1) + ' of 8. Log it in BodyTrain when done.', 'bt-water');
+  notify('Drink water', 'Glass ' + (c + 1) + ' of 8. Tap to log it.', 'bt-water', true);
 }
 
 /* called when the cool-down stage starts: rehydrate now, then the interval reminders continue */
@@ -129,7 +130,51 @@ export function waterAfterTraining() {
   if (!w || !w.on) return;
   w.last = Date.now();
   save();
-  notify('Great work', 'Drink a glass of water now, then rest.', 'bt-water');
+  notify('Great work', 'Drink a glass of water now, then rest. Tap to log it.', 'bt-water', true);
+}
+
+/* auto counting: water (notification tap, wake stage) and protein (meal eaten, breakfast stage) */
+let rr = () => { };
+export function logWater(n) {
+  const k = keyOf(today());
+  S.water[k] = Math.max(0, (S.water[k] || 0) + n);
+  if (n > 0 && S.waterRem) S.waterRem.last = Date.now();
+  save();
+  rr();
+}
+
+const MEAL_P = [[20, 28, 8], [55, 28, 8]]; /* approx grams per meal, per FOOD_DAYS index */
+const foodIdx = () => foodDay();
+const eatenToday = () => (S.eaten || {})[keyOf(today())] || {};
+export const mealDone = t => eatenToday()[t] != null;
+
+export function toggleMeal(i, on, fi) {
+  const f = fi == null || isNaN(fi) || fi < 0 ? foodIdx() : fi, m = FOOD_DAYS[f].meals[i], k = keyOf(today());
+  if (!m) return;
+  const e = S.eaten || (S.eaten = {}), day = e[k] || (e[k] = {}), has = day[m.t] != null;
+  if (on === undefined) on = !has;
+  if (on === has) return;
+  if (on) { day[m.t] = MEAL_P[f][i]; S.protein[k] = (S.protein[k] || 0) + day[m.t]; }
+  else { S.protein[k] = Math.max(0, (S.protein[k] || 0) - day[m.t]); delete day[m.t]; }
+  save();
+}
+
+export function mealsHtml(fd) {
+  const fi = Math.max(0, FOOD_DAYS.indexOf(fd));
+  return `<div class='mt-3 space-y-1.5 text-sm'>${fd.meals.map((x, i) => {
+    const d = mealDone(x.t);
+    return `<div class='flex items-center justify-between gap-2'><p><span class='inline-flex items-center gap-1 text-slate-400'>${I(x.i, 'h-4 w-4')}${x.t}</span> · ${x.d}</p><button data-act='meal' data-i='${i}' data-fi='${fi}' class='shrink-0 rounded-full px-3 py-1 text-xs font-bold ${d ? 'bg-emerald-500 text-white' : 'bg-white/10 text-slate-300'}'>${d ? 'Ate ✓' : 'Ate +' + MEAL_P[fi][i] + 'g'}</button></div>`;
+  }).join('')}</div>`;
+}
+
+/* notification tap: service worker messages the open app, or opens it with ?drink=1 */
+export function initNotifyClicks(render) {
+  rr = render;
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'DRINK') logWater(1); });
+  if (new URLSearchParams(location.search).get('drink') === '1') {
+    history.replaceState(null, '', location.pathname);
+    logWater(1);
+  }
 }
 
 /* cloud sync against the user's own JSON endpoint */

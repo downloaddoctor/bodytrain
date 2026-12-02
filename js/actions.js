@@ -2,7 +2,7 @@
 import { S, UI, save, resetPlan, keyOf, today, best, weekKeys } from './state.js';
 import { ensure, resetBlock, setLevel, defReps, maxReps, LIB } from './plan.js';
 import { suggestion } from './stats.js';
-import { toast, toggleReminder, toggleWater, syncUp, syncDown, pickPhoto, shareCard, checkUpdate, showDemo } from './extras.js';
+import { toast, toggleMeal, toggleReminder, toggleWater, syncUp, syncDown, pickPhoto, shareCard, checkUpdate, showDemo } from './extras.js';
 import { LADDER } from './data.js';
 import { R, cur, enter, startRun, startFlex } from './engine.js';
 import { render } from './views.js';
@@ -38,6 +38,7 @@ const ACT = {
   fgo: () => { unlock(); startFlex(); },
   wat: el => bump('water', el),
   pro: el => bump('protein', el),
+  meal: el => { toggleMeal(+el.dataset.i, undefined, +el.dataset.fi); render(); },
   rpe: el => { S.rpe[keyOf(today())] = +el.dataset.v; save(); render(); },
   share: () => shareCard(),
   photo: () => pickPhoto(ok => { if (ok) render(); else toast('Could not read that photo'); }),

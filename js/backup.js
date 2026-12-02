@@ -8,7 +8,7 @@ export function importJson(txt) {
     const o = JSON.parse(txt);
     if (!o || typeof o !== 'object' || !o.done || typeof o.done !== 'object') return false;
     Object.assign(S, { log: {}, week: null, custom: null, exSec: 60, level: 'beginner', start: keyOf(today()) }, extraDefaults(), o);
-    ['vol', 'rpe', 'body', 'water', 'protein'].forEach(k => { if (!S[k] || typeof S[k] !== 'object' || Array.isArray(S[k])) S[k] = {}; });
+    ['vol', 'rpe', 'body', 'water', 'protein', 'eaten'].forEach(k => { if (!S[k] || typeof S[k] !== 'object' || Array.isArray(S[k])) S[k] = {}; });
     if (!Array.isArray(S.photos)) S.photos = [];
     if (!S.remind || typeof S.remind !== 'object') S.remind = extraDefaults().remind;
     if (!S.sync || typeof S.sync !== 'object') S.sync = { url: '' };
