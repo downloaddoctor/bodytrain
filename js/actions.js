@@ -80,7 +80,6 @@ const ACT = {
   streak: () => { UI.month = 0; go('streak'); },
   'cal-': () => { UI.month--; render(); },
   'cal+': () => { UI.month++; render(); },
-  pick: el => { UI.sel = el.dataset.v; render(); },
   food: () => { S.cycle = 1 - S.cycle; save(); render(); },
   snd: () => { S.sound = !S.sound; save(); if (S.sound) { unlock(); beep(880, 0.1); } render(); },
   voice: () => { S.voice = !S.voice; save(); if (!S.voice) stopSpeech(); render(); },

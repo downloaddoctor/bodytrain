@@ -24,7 +24,6 @@ function homeView() {
   const k = UI.sel || dayKey(), m = block(k), c = COLORS[k], fd = FOOD_DAYS[foodDay()], n = m.exercises.length, es = S.exSec || 60;
   const doneToday = !!S.done[keyOf(today())];
   const total = Math.round(2 + S.medMin + S.eatMin + (k === 'R' ? 0 : S.warmMin + 0.25 + n * es / 60 + S.coolMin + S.freshMin));
-  const chips = ['A', 'B', 'C', 'R'].map(x => `<button data-act='pick' data-v='${x}' class='rounded-full border px-1 py-1.5 text-center text-xs font-bold ${x === k ? COLORS[x].bg + ' border-transparent text-white' : 'border-white/15 text-slate-300'}'>${x === 'R' ? 'Rest' : 'Block ' + x}</button>`).join('');
   const glance = [
     ['droplet', 'Wake up', 'Water first', 'tap'],
     ['brain', 'Meditation', 'Breathing guide + auto timer', S.medMin + ' min']
@@ -42,7 +41,6 @@ function homeView() {
       <div><p class='text-xs font-bold uppercase tracking-wider ${c.t}'>${k === 'R' ? 'Today' : 'Block ' + k}</p><h2 class='mt-1 text-2xl font-extrabold'>${m.name}</h2></div>
       <span class='${c.t}'>${I(m.icon, 'h-10 w-10', 1.8)}</span>
     </div>
-    <div class='mt-3 grid grid-cols-4 gap-2'>${chips}</div>
     <button data-act='start' class='mt-5 flex w-full items-center justify-center gap-2 rounded-2xl ${c.bg} py-4 text-lg font-extrabold text-white shadow-lg'>${I('play', 'h-6 w-6')} ${doneToday ? 'Start again' : 'Start routine'} · ~${total} min</button>
     ${doneToday ? `<p class='mt-3 text-center text-sm font-semibold text-emerald-400'>${I('check', 'inline h-4 w-4 align-[-3px]')} Today is already done — nice work</p>` : ''}
   </section>

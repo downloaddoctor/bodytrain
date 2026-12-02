@@ -16,7 +16,6 @@ button { touch-action: manipulation; }
 /* touch targets (44px+) */
 .h-8.w-8 { width: 2.75rem; height: 2.75rem; }
 button.h-9.w-9 { width: 2.75rem; height: 2.75rem; }
-[data-act='pick'] { min-height: 2.5rem; padding-inline: .25rem; font-size: .9375rem; }
 [data-act='start'] { min-height: 4rem; font-size: 1.25rem; }
 
 /* run screen: fixed bottom dock + fluid coach text that scales with screen height */
