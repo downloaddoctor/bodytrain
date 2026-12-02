@@ -1,5 +1,5 @@
 'use strict';
-const C = 'bt-v13';
+const C = 'bt-v14';
 const A = [
   './', './index.html', './css/app.css', './manifest.webmanifest', './icon.svg',
   './js/main.js', './js/state.js', './js/data.js', './js/icons.js', './js/audio.js',

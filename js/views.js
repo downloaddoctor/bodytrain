@@ -1,7 +1,7 @@
 /* Markup for every screen + per-frame ring painter */
 import { S, UI, keyOf, today, dayN, weekN, foodDay, dayKey, streak, fmt, best, weekCount, kindOf, weekKeys, weekTotal } from './state.js';
 import { FOOD_DAYS, LADDER, RULES, COLORS } from './data.js';
-import { block, planBlocks, weekPlan, LIB } from './plan.js';
+import { block, planBlocks, weekPlan, LIB, LEVELS, level } from './plan.js';
 import { I, figure } from './icons.js';
 import { R, cur, leftNow } from './engine.js';
 import { beep } from './audio.js';
@@ -10,6 +10,8 @@ import { adapt } from './coach.js';
 const CIRC = 603.2;
 const rz = () => (UI.fresh ? 'rise' : '');
 const breathText = ms => (ms % 10000 < 4000 ? 'Breathe in' : 'Breathe out');
+
+const levelBar = () => `<div class='mt-4 grid grid-cols-4 gap-1.5'>${LEVELS.map(l => `<button data-act='lvl' data-v='${l.key}' class='rounded-full border px-1 py-1.5 text-center text-xs font-bold ${l.key === level().key ? 'border-transparent bg-indigo-500 text-white' : 'border-white/15 text-slate-300'}'>${l.label}</button>`).join('')}</div>`;
 
 function navBar() {
   const b = (a, ic, label) => `<button data-act='${a}' class='flex flex-1 flex-col items-center gap-1 py-3 text-xs font-semibold ${UI.view === a || (UI.view === 'edit' && a === 'plan') ? 'text-indigo-300 nav-on' : 'text-slate-400'}'>${I(ic, 'h-6 w-6')}${label}</button>`;
@@ -277,6 +279,7 @@ function editView() {
   const rows = b.exercises.map((ex, i) => `<div class='rounded-2xl border border-white/10 bg-white/5 p-3'><div class='flex items-center gap-3'><span class='${COLORS[LIB[ex.name].key].t}'>${figure(ex.icon, 'h-12 w-12')}</span><div class='min-w-0 flex-1 space-y-2'><p class='text-sm font-bold'>${ex.name}</p>${ex.reps != null ? `<div class='flex items-center gap-2'><button data-act='ex-r' data-i='${i}' data-d='-1' class='h-10 w-10 rounded-full bg-white/10 font-bold'>−</button><input data-f='reps' data-i='${i}' type='number' inputmode='numeric' min='1' max='99' value='${ex.reps}' class='w-16 rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-center text-sm font-bold' /><button data-act='ex-r' data-i='${i}' data-d='1' class='h-10 w-10 rounded-full bg-white/10 font-bold'>+</button><span class='text-xs text-slate-400'>${ex.unit}</span></div>` : `<p class='text-xs text-slate-400'>${ex.target}</p>`}</div></div><div class='mt-3 flex gap-2'><button data-act='ex-up' data-i='${i}' class='h-10 flex-1 rounded-lg bg-white/10 text-sm font-bold ${i === 0 ? 'opacity-30' : ''}'>↑</button><button data-act='ex-dn' data-i='${i}' class='h-10 flex-1 rounded-lg bg-white/10 text-sm font-bold ${i === b.exercises.length - 1 ? 'opacity-30' : ''}'>↓</button><button data-act='ex-del' data-i='${i}' class='h-10 flex-1 rounded-lg bg-rose-500/20 text-sm font-bold text-rose-300 ${b.exercises.length < 2 ? 'opacity-30' : ''}'>Delete</button></div></div>`).join('');
   return `
   <header class='${rz()}'><p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Make it yours</p><h1 class='mt-1 text-3xl font-extrabold tracking-tight'>Customize plan</h1></header>
+  <section class='${rz()}'>${levelBar()}<p class='mt-2 text-xs text-slate-400'>Choosing a level sets real-world reps and the time per exercise (Beginner 60s · Medium 90s · Expert 120s · Elite 150s) for every exercise. Change any rep count after.</p></section>
   <section class='mt-6 ${rz()}' style='--i:1'>
     <h3 class='mb-2 text-sm font-bold uppercase tracking-wider text-slate-400'>Weekly schedule · tap a day to change</h3>
     <div class='grid grid-cols-7 gap-1.5'>${days}</div>

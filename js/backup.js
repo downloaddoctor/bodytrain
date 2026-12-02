@@ -7,7 +7,7 @@ export function importJson(txt) {
   try {
     const o = JSON.parse(txt);
     if (!o || typeof o !== 'object' || !o.done || typeof o.done !== 'object') return false;
-    Object.assign(S, { log: {}, week: null, custom: null, exSec: 60, start: keyOf(today()) }, o);
+    Object.assign(S, { log: {}, week: null, custom: null, exSec: 60, level: 'beginner', start: keyOf(today()) }, o);
     if (typeof S.start !== 'string') S.start = keyOf(today());
     if (!S.log || typeof S.log !== 'object') S.log = {};
     ['medMin', 'warmMin', 'exSec'].forEach(k => { if (typeof S[k] !== 'number' || !isFinite(S[k])) S[k] = { medMin: 5, warmMin: 3, exSec: 60 }[k]; });

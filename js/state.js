@@ -2,7 +2,7 @@
 const KEY = 'bt:v1';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
 
-export const S = Object.assign({ done: {}, sound: true, voice: true, cycle: 0, medMin: 5, warmMin: 3, exSec: 60, week: null, custom: null, start: null, log: {} }, load());
+export const S = Object.assign({ done: {}, sound: true, voice: true, cycle: 0, medMin: 5, warmMin: 3, exSec: 60, level: 'beginner', week: null, custom: null, start: null, log: {} }, load());
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
 
 /* transient UI state: view, picked block, entrance-animation flag, last progress % */

@@ -1,6 +1,6 @@
 /* Click actions, wired through one delegated listener (data-act) */
 import { S, UI, save, resetPlan, keyOf, today, best, weekKeys } from './state.js';
-import { ensure, resetBlock, LIB } from './plan.js';
+import { ensure, resetBlock, setLevel, defReps, LIB } from './plan.js';
 import { LADDER } from './data.js';
 import { R, cur, enter, startRun } from './engine.js';
 import { render } from './views.js';
@@ -56,6 +56,7 @@ const ACT = {
     go('home');
   },
   again: () => { UI.sel = null; go('home'); },
+  lvl: el => { setLevel(el.dataset.v); render(); },
   edit: () => { UI.edit = UI.edit || 'A'; go('edit'); },
   eb: el => { UI.edit = el.dataset.v; render(); },
   day: el => {
@@ -80,7 +81,7 @@ const ACT = {
   'ex-r': el => {
     const e = ensure(UI.edit).exercises[+el.dataset.i];
     if (!e || !LIB[e.name]) return;
-    e.reps = Math.min(99, Math.max(1, (e.reps > 0 ? e.reps : LIB[e.name].n) + +el.dataset.d));
+    e.reps = Math.min(99, Math.max(1, (e.reps > 0 ? e.reps : defReps(e.name)) + +el.dataset.d));
     save(); render();
   },
   'ex-up': el => mv(+el.dataset.i, -1),

@@ -10,7 +10,7 @@ DIRECTORY
 ENTRY-POINTS
  index.html — shell, loads tailwind CDN, css/app.css, js/main.js (type=module)
  js/main.js — wires modules, setInterval(tick,250), rAF paint loop, registers sw.js
- sw.js — network-first fetch, cache fallback, cache bt-v13 (update A list when adding files)
+ sw.js — network-first fetch, cache fallback, cache bt-v14 (update A list when adding files)
  manifest.webmanifest → icon.svg
  serve: python -m http.server (modules and SW need http, not file://)
 
@@ -24,7 +24,7 @@ MODULES
  js/engine.js — R state, buildStages, startRun, enter(i, base), finish, tick; hooks.render injected
  js/views.js — home/run/done/plan/edit/settings/streak markup (edit = schedule + block editor: pick from LIB, set reps), navBar (Today Streak Plan Settings), render(), paintRun() per-frame ring + clock + breathing label
  js/actions.js — ACT map + bind() delegated click on data-act and change on data-f (editor fields)
- js/plan.js — LIB fixed exercise library (from data BLOCKS, key = origin block → icon colour, unit + default reps); block(k) = default or user's picked exercises with own reps; planBlocks, weekPlan, ensure(k) copy-on-edit, resetBlock; used by engine, views, actions
+ js/plan.js — LIB fixed exercise library (from data BLOCKS, key = origin block → icon colour, unit + default reps); LEVELS beginner 1× / medium 1.5× / expert 2.2× / elite 3× default reps (capped to fit exSec), setLevel clears custom reps; block(k) = default or user's picked exercises, reps = user's own else level-scaled; planBlocks, weekPlan, ensure(k) copy-on-edit, resetBlock; used by engine, views, actions
  js/backup.js — exportJson/importJson of S as pretty JSON; downloadBackup (.json file), pickBackup (file input restore); used by actions
 
 ARCHITECTURE
@@ -38,7 +38,7 @@ ARCHITECTURE
  UI.fresh gates entrance animations so timer re-renders do not replay them
 
 SCHEMA
- localStorage bt:v1 — done{YYYY-MM-DD:true} log{YYYY-MM-DD:{metric:n}} sound voice cycle medMin warmMin exSec week[7 of A|B|C|R]|null custom{A|B|C:{exercises[{name,reps?}]}}|null start
+ localStorage bt:v1 — done{YYYY-MM-DD:true} log{YYYY-MM-DD:{metric:n}} sound voice cycle medMin warmMin exSec level(beginner|medium|expert|elite) week[7 of A|B|C|R]|null custom{A|B|C:{exercises[{name,reps?}]}}|null start
 
 ENV
  none; tailwind via https://unpkg.com/@tailwindcss/browser@4 (cached by sw.js)
