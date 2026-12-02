@@ -1,7 +1,7 @@
 {
   "name": "BodyTrain",
   "short_name": "BodyTrain",
-  "description": "Guided daily routine with auto timer",
+  "description": "Endless bodyweight training plan — guided auto-timed daily routines with stats, backups and reminders",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
