@@ -1,5 +1,5 @@
 'use strict';
-const C = 'bt-v17';
+const C = 'bt-v18';
 const A = [
   './', './index.html', './css/app.css', './manifest.webmanifest', './icon.svg',
   './js/main.js', './js/state.js', './js/data.js', './js/icons.js', './js/audio.js',
@@ -19,4 +19,7 @@ self.addEventListener('fetch', e => {
     caches.open(C).then(x => x.put(e.request, c)).catch(() => null);
     return r;
   }).catch(() => caches.match(e.request)));
+});
+self.addEventListener('message', e => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });

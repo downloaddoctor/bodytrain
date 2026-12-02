@@ -6,7 +6,7 @@ import { animateFigures, wave } from './icons.js';
 import { coachAt } from './coach.js';
 import { unlock, lockScreen } from './audio.js';
 import { bind, moveTo } from './actions.js';
-import { initDrag, initExtras } from './extras.js';
+import { initDrag, initExtras, toast } from './extras.js';
 
 hooks.render = render;
 bind();
@@ -32,5 +32,21 @@ requestAnimationFrame(frame);
 render();
 
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-  navigator.serviceWorker.register('sw.js').catch(() => { /* ignore */ });
+  const hadSw = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const stage = () => { if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); };
+    if (reg.waiting) stage();
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing;
+      if (!nw) return;
+      nw.addEventListener('statechange', () => {
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) stage();
+      });
+    });
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadSw) { hadSw = true; return; }
+      toast('A new version is loaded — reload to use it', { label: 'Reload', fn: () => location.reload() });
+    });
+    reg.update();
+  }).catch(() => { });
 }

@@ -9,8 +9,8 @@ DIRECTORY
 
 ENTRY-POINTS
  index.html — shell, loads tailwind CDN, css/app.css, js/main.js (type=module)
- js/main.js — wires modules, setInterval(tick,250), rAF paint loop, registers sw.js
- sw.js — network-first fetch, cache fallback, cache bt-v17 (update A list when adding files)
+ js/main.js — wires modules, setInterval(tick,250), rAF paint loop, registers sw.js (auto-update, reload toast on controllerchange)
+ sw.js — network-first fetch, cache fallback, cache bt-v18 (update A list when adding files), message listener (SKIP_WAITING)
  manifest.webmanifest → icon.svg
  serve: python -m http.server (modules and SW need http, not file://)
 
@@ -27,10 +27,10 @@ MODULES
  js/plan.js — LIB fixed exercise library (from data BLOCKS, key = origin block → icon colour, unit + default reps); LEVELS beginner 1× / medium 1.5× / expert 2.2× / elite 3× default reps (capped to fit exSec), setLevel clears custom reps; block(k) = default or user's picked exercises, reps = user's own else level-scaled; planBlocks, weekPlan, ensure(k) copy-on-edit, resetBlock; used by engine, views, actions
  js/backup.js — exportJson/importJson of S as pretty JSON; downloadBackup (.json file), pickBackup (file input restore); importJson merges extraDefaults + validates new fields; used by actions
  js/stats.js — statsSections() for Stats view (streak stats, 20-week heatmap, SVG charts, records, 7/30-day summary, volume by group, level readiness, badges, body log); sumVol(days); suggestion() from RPE avg → autoprog dir
- js/extras.js — toast(msg, undo) outside #app; homeHtml (deload/backup notices, water+protein), rpeHtml, settingsHtml (deload, reminder, cloud sync); toggleReminder + checkReminder loop; notify(title, body, tag); toggleWater + checkWater (every N min 07:00–22:00 until 8 glasses); waterAfterTraining (engine calls on cool stage); syncUp/syncDown/autoSync (user's own PUT/GET JSON endpoint); pickPhoto; shareCard PNG; initDrag(move); initExtras(render) handles data-f body|remtime|syncurl
+ js/extras.js — toast(msg, action) outside #app; homeHtml (deload/backup notices, water+protein), rpeHtml, settingsHtml (deload, reminder, cloud sync); toggleReminder + checkReminder loop; notify(title, body, tag); toggleWater + checkWater (every N min 07:00–22:00 until 8 glasses); waterAfterTraining (engine calls on cool stage); syncUp/syncDown/autoSync (user's own PUT/GET JSON endpoint); pickPhoto; shareCard PNG; checkUpdate (SW force refresh); initDrag(move); initExtras(render) handles data-f body|remtime|syncurl
 
 ARCHITECTURE
- import graph: main → engine, views, icons, audio, actions, state; views → engine, plan, stats, extras; engine → audio, data, state, plan, coach, extras; plan → state, data; extras → state, backup, icons, stats; stats → state, data, plan; actions → engine, views, plan, backup, state, stats, extras; main also → extras (initDrag(moveTo), initExtras)
+ import graph: main → engine, views, icons, audio, actions, state; views → engine, plan, stats, extras; engine → audio, data, state, plan, coach, extras; plan → state, data; extras → state, backup, icons, stats; stats → state, data, plan; actions → engine, views, plan, backup, state, stats, extras; main also → extras (initDrag(moveTo), initExtras, toast)
  engine never imports views; it calls hooks.render (set in main)
  view machine: home → run → done → home; streak, plan, settings via navBar; edit (plan customizer) opened from plan/settings
  engine buildStages uses plan.block(k); exercise duration S.exSec; finisher = name starts with Finisher

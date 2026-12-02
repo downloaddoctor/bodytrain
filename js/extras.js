@@ -10,15 +10,16 @@ const h3 = t => `<h3 class='mb-1 text-sm font-bold uppercase tracking-wider text
 
 /* toast with optional Undo, lives outside #app so re-renders do not remove it */
 let tt = 0;
-export function toast(msg, undo) {
+export function toast(msg, action) {
   const old = document.getElementById('toast');
   if (old) old.remove();
   clearTimeout(tt);
+  const a = typeof action === 'function' ? { label: 'Undo', fn: action } : action;
   const t = document.createElement('div');
   t.id = 'toast';
   t.className = 'fixed inset-x-4 bottom-24 z-20 mx-auto flex max-w-sm items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-800 px-4 py-3 text-sm shadow-lg';
-  t.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? `<button class='font-bold text-indigo-300'>Undo</button>` : '');
-  if (undo) t.querySelector('button').onclick = () => { undo(); t.remove(); };
+  t.innerHTML = '<span>' + esc(msg) + '</span>' + (a ? `<button class='font-bold text-indigo-300'>${esc(a.label)}</button>` : '');
+  if (a) t.querySelector('button').onclick = () => { a.fn(); t.remove(); };
   document.body.appendChild(t);
   tt = setTimeout(() => t.remove(), 6000);
 }
@@ -61,7 +62,8 @@ export function settingsHtml() {
   return `<section class='mt-6 space-y-2'>${h3('Training')}<div class='flex gap-2'>${tg('dl', 'activity', 'Deload every 5th week', S.deload !== false)}</div></section>
   <section class='mt-6 space-y-2'>${h3('Reminder')}<div class='flex items-center gap-2'>${tg('rem', 'flame', 'Daily reminder', !!r.on)}<input data-f='remtime' type='time' value='${esc(r.time || '07:00')}' class='rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-sm font-bold text-white' /></div><p class='text-xs text-slate-500'>${sup ? 'Shows at that time while the app is open or installed.' : 'Notifications are not supported in this browser.'}</p></section>
   <section class='mt-6 space-y-2'>${h3('Water reminder')}<div class='flex gap-2'>${tg('wrem', 'droplet', 'Remind me to drink', !!(S.waterRem && S.waterRem.on))}</div><div class='flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3'><span class='text-sm'>Every</span><div class='flex items-center gap-3'><button data-act='wev-' class='h-8 w-8 rounded-full bg-white/10 font-bold'>−</button><span class='w-16 text-center text-sm font-bold tabular-nums'>${(S.waterRem && S.waterRem.every) || 60} min</span><button data-act='wev+' class='h-8 w-8 rounded-full bg-white/10 font-bold'>+</button></div></div><p class='text-xs text-slate-500'>Between 07:00 and 22:00 until you log 8 glasses. Also reminds you right after training. Works while the app is open or installed.</p></section>
-  <section class='mt-6 space-y-2'>${h3('Cloud sync (optional)')}<input data-f='syncurl' type='url' placeholder='https://your-endpoint/bodytrain.json' value='${esc((S.sync && S.sync.url) || '')}' class='w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white' /><div class='flex gap-2'><button data-act='sync-up' class='flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold'>Upload</button><button data-act='sync-dn' class='flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold'>Download</button></div><p class='text-xs text-slate-500'>Use your own endpoint that accepts PUT and GET of JSON. Nothing leaves this device until you set one.</p></section>`;
+  <section class='mt-6 space-y-2'>${h3('Cloud sync (optional)')}<input data-f='syncurl' type='url' placeholder='https://your-endpoint/bodytrain.json' value='${esc((S.sync && S.sync.url) || '')}' class='w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white' /><div class='flex gap-2'><button data-act='sync-up' class='flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold'>Upload</button><button data-act='sync-dn' class='flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold'>Download</button></div><p class='text-xs text-slate-500'>Use your own endpoint that accepts PUT and GET of JSON. Nothing leaves this device until you set one.</p></section>
+  <section class='mt-6 space-y-2'>${h3('App')}<div class='flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3'><span class='inline-flex items-center gap-2 text-sm'>${I('refresh-cw', 'h-4 w-4 text-indigo-300')}Check for updates</span><button data-act='chkupd' class='rounded-lg bg-indigo-500 px-3 py-2 text-xs font-bold text-white'>Check</button></div><p class='text-xs text-slate-500'>Fetches the latest version and prompts a reload.</p></section>`;
 }
 
 export function toggleReminder() {
@@ -142,6 +144,24 @@ export async function syncDown() {
   } catch (e) { return false; }
 }
 export const autoSync = () => { if (syncOn()) syncUp(); };
+
+/* force-check for a new version; applies it and lets the app offer a reload */
+export async function checkUpdate() {
+  if (!('serviceWorker' in navigator)) { toast('Service workers are not supported in this browser'); return; }
+  const reg = await navigator.serviceWorker.getRegistration().catch(() => null);
+  if (!reg) { toast('No service worker is registered'); return; }
+  const before = reg.active;
+  try { await reg.update(); } catch (e) { toast('Could not reach the update server'); return; }
+  const sw = reg.waiting || reg.installing;
+  if (!sw || sw === before) { toast('You are up to date'); return; }
+  if (sw.state === 'installing') {
+    await new Promise(res => {
+      const h = () => { if (sw.state === 'installed') { sw.removeEventListener('statechange', h); res(); } };
+      sw.addEventListener('statechange', h);
+    });
+  }
+  sw.postMessage({ type: 'SKIP_WAITING' });
+}
 
 export function pickPhoto(done) {
   const i = document.createElement('input');

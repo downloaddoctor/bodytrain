@@ -2,7 +2,7 @@
 import { S, UI, save, resetPlan, keyOf, today, best, weekKeys } from './state.js';
 import { ensure, resetBlock, setLevel, defReps, maxReps, LIB } from './plan.js';
 import { suggestion } from './stats.js';
-import { toast, toggleReminder, toggleWater, syncUp, syncDown, pickPhoto, shareCard } from './extras.js';
+import { toast, toggleReminder, toggleWater, syncUp, syncDown, pickPhoto, shareCard, checkUpdate } from './extras.js';
 import { LADDER } from './data.js';
 import { R, cur, enter, startRun, startFlex } from './engine.js';
 import { render } from './views.js';
@@ -74,6 +74,7 @@ const ACT = {
   'wev-': () => { S.waterRem.every = Math.max(15, S.waterRem.every - 15); save(); render(); },
   'wev+': () => { S.waterRem.every = Math.min(180, S.waterRem.every + 15); save(); render(); },
   start: () => startRun(),
+  'chkupd': () => checkUpdate(),
   home: () => go('home'),
   plan: () => go('plan'),
   settings: () => go('settings'),
