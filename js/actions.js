@@ -4,7 +4,7 @@ import { ensure, resetBlock, setLevel, defReps, maxReps, LIB } from './plan.js';
 import { suggestion } from './stats.js';
 import { toast, toggleReminder, toggleWater, syncUp, syncDown, pickPhoto, shareCard } from './extras.js';
 import { LADDER } from './data.js';
-import { R, cur, enter, startRun } from './engine.js';
+import { R, cur, enter, startRun, startFlex } from './engine.js';
 import { render } from './views.js';
 import { unlock, beep, stopSpeech, freeScreen } from './audio.js';
 import { downloadBackup, pickBackup } from './backup.js';
@@ -35,6 +35,7 @@ const bump = (key, el) => {
 
 const ACT = {
   stats: () => go('stats'),
+  fgo: () => { unlock(); startFlex(); },
   wat: el => bump('water', el),
   pro: el => bump('protein', el),
   rpe: el => { S.rpe[keyOf(today())] = +el.dataset.v; save(); render(); },

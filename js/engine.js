@@ -6,7 +6,7 @@ import { autoSync, waterAfterTraining } from './extras.js';
 import { parse, adapt } from './coach.js';
 import { unlock, beep, tickSnd, goSnd, fanfare, say, buzz, lockScreen, freeScreen } from './audio.js';
 
-export const R = { on: false, stages: [], i: 0, key: 'A', endAt: 0, left: 0, paused: false, sec: null, cue: -1, t0: 0 };
+export const R = { on: false, stages: [], i: 0, key: 'A', endAt: 0, left: 0, paused: false, sec: null, cue: -1, t0: 0, go: false, t1: 0 };
 export const hooks = { render: () => { } };
 
 export const cur = () => R.stages[R.i];
@@ -24,21 +24,33 @@ export function buildStages(k) {
     const xs = m.exercises.map(adapt);
     xs.forEach((ex, j) => {
       if (j > 0 && S.restSec > 0 && !/^rest/i.test(ex.name) && !/^rest/i.test(xs[j - 1].name)) st.push({ k: 'brk', title: 'Rest', desc: 'Shake out. Next: ' + ex.name, icon: 'rest', pose: 'rest', dur: S.restSec });
-      st.push({ k: 'ex', title: ex.name, desc: ex.note, target: ex.target, pose: ex.icon, plan: parse(ex), dur: S.exSec || 60, min: ex.min, fin: /^finisher/i.test(ex.name) });
+      st.push({ k: 'ex', title: ex.name, desc: ex.note, target: ex.target, pose: ex.icon, plan: parse(ex), dur: parse(ex).type === 'max' ? 0 : S.exSec || 60, flex: parse(ex).type === 'max', min: ex.min, fin: /^finisher/i.test(ex.name) });
     });
   }
   if (k !== 'R') {
     st.push({ k: 'cool', title: 'Rest and cool down', desc: 'Sit or lie down, breathe slowly and sip water. Let your heart rate settle before anything else.', icon: 'moon', pose: 'rest', dur: S.coolMin * 60 });
-    st.push({ k: 'fresh', title: 'Brush, bathe, freshen up', desc: 'Brush your teeth, take a bath or shower, put on clean clothes.', icon: 'droplet', dur: S.freshMin * 60 });
+    st.push({ k: 'fresh', title: 'Brush, bathe, freshen up', desc: 'Brush your teeth, take a bath or shower, put on clean clothes.', icon: 'droplet', flex: true, sug: S.freshMin * 60 });
   }
-  st.push({ k: 'eat', title: 'Breakfast', desc: 'Sit down and eat slowly. Protein first.', icon: 'utensils', dur: S.eatMin * 60 });
+  st.push({ k: 'eat', title: 'Breakfast', desc: 'Sit down and eat slowly. Protein first.', icon: 'utensils', flex: true, sug: S.eatMin * 60 });
   return st;
+}
+
+/* flex stages (brush, eat, failure finishers) have no fixed time: the user taps Start, the clock counts up, Stop moves on */
+export const flexEl = () => (R.go ? (Date.now() - R.t1) / 1000 : 0);
+
+export function startFlex() {
+  const s = cur();
+  if (!s || !s.flex || R.go) return;
+  R.go = true; R.t1 = Date.now(); R.cue = -1; R.sec = null;
+  if (s.k === 'ex') { goSnd(); buzz(200); say('Go'); } else beep(740, 0.2);
+  hooks.render();
 }
 
 export function startRun() {
   unlock();
   R.key = UI.sel || dayKey();
   R.stages = buildStages(R.key);
+  R.go = false;
   R.on = true;
   UI.view = 'run';
   UI.prevPct = 0;
@@ -49,9 +61,10 @@ export function startRun() {
 
 /* base = previous stage end time, so chained stages never accumulate delay */
 export function enter(i, base) {
-  const s = R.stages[i];
+  const s = R.stages[i], pv = R.stages[R.i];
+  if (pv && pv.flex && R.go) pv.took = Math.round((Date.now() - R.t1) / 1000);
   if (!s) { finish(); return; }
-  R.i = i; R.paused = false; R.sec = null; R.cue = -1; R.t0 = performance.now();
+  R.i = i; R.paused = false; R.sec = null; R.cue = -1; R.t0 = performance.now(); R.go = false;
   if (s.dur) {
     const b = base && Date.now() - base < 1500 ? base : Date.now();
     R.endAt = b + s.dur * 1000;
@@ -75,8 +88,8 @@ const GROUP = n => (/push|dip/i.test(n) ? 'push' : /row|hang|superman|pull|rever
 function volume() {
   const v = { push: 0, pull: 0, legs: 0, core: 0, min: 0 };
   R.stages.forEach(s => {
-    if (!s.dur) return;
-    v.min += s.dur / 60;
+    if (!s.dur && !s.took) return;
+    v.min += (s.dur || s.took || 0) / 60;
     if (s.k !== 'ex' || !s.plan) return;
     const p = s.plan, u = p.type === 'reps' ? p.reps * p.sides : p.type === 'hold' ? p.hold * p.sets : 0;
     v[GROUP(s.title)] += u;
@@ -115,6 +128,17 @@ function cueUpdate(s) {
 /* logic tick (setInterval, keeps working with the screen dimmed) */
 export function tick() {
   if (!R.on || R.paused) return;
+  const f = cur();
+  if (f && f.flex) {
+    if (R.go && f.sug) {
+      const t = Math.floor(flexEl());
+      if (t !== R.sec) {
+        R.sec = t;
+        if (t === f.sug) { beep(660, 0.3); say('Suggested time reached. Take the time you need.'); }
+      }
+    }
+    return;
+  }
   const s = cur();
   if (!s || !s.dur) return;
   R.left = Math.max(0, R.endAt - Date.now());

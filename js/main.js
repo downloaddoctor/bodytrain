@@ -1,6 +1,6 @@
 /* Entry point: wires modules, starts loops, registers the service worker */
 import { UI } from './state.js';
-import { R, hooks, tick, cur, leftNow } from './engine.js';
+import { R, hooks, tick, cur, leftNow, flexEl } from './engine.js';
 import { render, paintRun, paintCoach } from './views.js';
 import { animateFigures, wave } from './icons.js';
 import { coachAt } from './coach.js';
@@ -21,7 +21,7 @@ function frame(now) {
   if (UI.view === 'run' && R.on) {
     paintRun();
     const s = cur();
-    const c = s && s.k === 'ex' ? coachAt(s, (s.dur * 1000 - leftNow()) / 1000) : null;
+    const c = s && s.k === 'ex' && (!s.flex || R.go) ? coachAt(s, s.flex ? flexEl() : (s.dur * 1000 - leftNow()) / 1000) : null;
     paintCoach(c);
     if (!R.paused) animateFigures(c && c.t != null ? c.t : wave(now - R.t0));
   }

@@ -34,7 +34,7 @@ ARCHITECTURE
  engine never imports views; it calls hooks.render (set in main)
  view machine: home → run → done → home; streak, plan, settings via navBar; edit (plan customizer) opened from plan/settings
  engine buildStages uses plan.block(k); exercise duration S.exSec; finisher = name starts with Finisher
- stages: wake(manual) → med(timer, breathing orb 4s in/6s out) → warm(timer) → ready(15s) → N ex(S.exSec s each, N = block length; k:'brk' rest of S.restSec between exercises except around Rest & Shake Out); finish writes S.vol[day] and calls autoSync; every 5th week is deload (isDeload, reps ×0.6, adapt skipped) → cool(S.coolMin timer, rehydrate notice) → fresh(S.freshMin timer: brush, bathe) → eat(S.eatMin timer, shows meals); cool and fresh skipped on rest days
+ stages: wake(manual) → med(timer, breathing orb 4s in/6s out) → warm(timer) → ready(15s) → N ex(S.exSec s each, N = block length; k:'brk' rest of S.restSec between exercises except around Rest & Shake Out); finish writes S.vol[day] and calls autoSync; every 5th week is deload (isDeload, reps ×0.6, adapt skipped) → cool(S.coolMin timer, rehydrate notice) → fresh(S.freshMin timer: brush, bathe) → eat(S.eatMin timer, shows meals); cool and fresh skipped on rest days; flex stages (fresh, eat, failure/max exercises; flag flex, optional sug seconds) have no fixed time: Start (act fgo → startFlex) counts up via flexEl, beep at suggestion, Stop/Finished moves on, actual time saved as s.took and used in S.vol minutes
  rest day R: wake → med → rest → eat
  timers use endAt timestamps; chained stages pass previous endAt as base (no drift)
  UI.fresh gates entrance animations so timer re-renders do not replay them

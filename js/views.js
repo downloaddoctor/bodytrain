@@ -3,7 +3,7 @@ import { S, UI, keyOf, today, dayN, weekN, foodDay, dayKey, streak, fmt, best, w
 import { FOOD_DAYS, LADDER, RULES, COLORS } from './data.js';
 import { block, planBlocks, weekPlan, LIB, LEVELS, level, maxReps } from './plan.js';
 import { I, figure } from './icons.js';
-import { R, cur, leftNow } from './engine.js';
+import { R, cur, leftNow, flexEl } from './engine.js';
 import { beep } from './audio.js';
 import { adapt } from './coach.js';
 import { statsSections } from './stats.js';
@@ -84,8 +84,8 @@ function settingsView() {
     ${stepper('Each exercise', 'sec', S.exSec || 60, 's')}
     ${stepper('Rest between', 'rest', S.restSec, 's')}
     ${stepper('Cool-down rest', 'cool', S.coolMin)}
-    ${stepper('Brush and bathe', 'fresh', S.freshMin)}
-    ${stepper('Eating time', 'eat', S.eatMin)}
+    ${stepper('Brush and bathe (suggested)', 'fresh', S.freshMin)}
+    ${stepper('Eating (suggested)', 'eat', S.eatMin)}
   </section>
   ${settingsHtml()}
   <section class='space-y-2'>
@@ -137,6 +137,10 @@ function coachBlock(s) {
   return `<div class='coach mt-3 text-center'><div id='phase' class='text-3xl font-extrabold tracking-widest'>&nbsp;</div><div id='cnt' class='text-6xl font-extrabold tabular-nums'>&nbsp;</div><p id='sub' class='mt-1 text-sm text-slate-400'>&nbsp;</p><div class='mt-2 flex flex-wrap justify-center gap-1.5'>${dots}</div></div>`;
 }
 
+const flexFrac = s => (s.sug && R.go ? Math.min(1, flexEl() / s.sug) : 0);
+const flexNote = s => `<p class='mt-1 text-center text-xs font-bold uppercase tracking-widest text-slate-400'>${R.go ? (s.sug ? 'Take your time · suggested ' + fmt(s.sug) : 'Stop when you cannot continue') : 'No fixed time · tap Start'}</p>`;
+const flexCtl = s => `<div class='mt-8 flex gap-3'><button data-act='prev' class='flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 ${R.i === 0 ? 'opacity-30' : ''}'>${I('prev', 'h-6 w-6')}</button><button data-act='${R.go ? 'next' : 'fgo'}' class='flex flex-1 items-center justify-center gap-2 rounded-2xl ${COLORS[R.key].bg} py-4 text-lg font-extrabold text-white shadow-lg'>${I(R.go ? 'check' : 'play', 'h-6 w-6')} ${R.go ? (s.k === 'ex' ? 'Stop · I am done' : 'Finished') : 'Start'}</button></div>`;
+
 const mealsBox = () => { const fd = FOOD_DAYS[foodDay()]; return `<div class='mx-auto mt-4 max-w-sm space-y-1.5 rounded-2xl border border-white/10 bg-white/5 p-4 text-left text-sm'><p class='font-bold'>${fd.title}</p>${fd.meals.map(x => `<p><span class='text-slate-400'>${x.t}</span> · ${x.d}</p>`).join('')}</div>`; };
 
 function runView() {
@@ -145,13 +149,13 @@ function runView() {
   UI.prevPct = pct;
   const next = s.k === 'ex' ? R.stages.slice(R.i + 1).find(x => x.k !== 'brk') : null;
   let body = '';
-  if (s.dur) {
-    const left = leftNow(), elapsed = Math.round(s.dur * 1000 - left), isMed = s.k === 'med';
+  if (s.dur || s.flex) {
+    const left = s.flex ? 0 : leftNow(), elapsed = s.flex ? Math.round(flexEl() * 1000) : Math.round(s.dur * 1000 - left), isMed = s.k === 'med';
     let inner;
     if (isMed) inner = `<div class='orb ${R.paused ? 'is-paused' : ''}' style='animation-delay:-${elapsed}ms;--c:${c.hex}'></div>`;
     else if (s.pose) inner = figure(s.pose, 'h-3/5 w-3/5', true);
     else inner = `<span class='float'>${I(s.icon, 'h-24 w-24', 1.4)}</span>`;
-    const off = (CIRC * (1 - left / (s.dur * 1000))).toFixed(1);
+    const off = (CIRC * (s.flex ? flexFrac(s) : 1 - left / (s.dur * 1000))).toFixed(1);
     body = `
     <div id='ringwrap' class='relative mx-auto mt-3' style='width:min(58vw,25dvh);height:min(58vw,25dvh)'>
       <svg viewBox='0 0 220 220' class='absolute inset-0 -rotate-90'>
@@ -160,9 +164,10 @@ function runView() {
       </svg>
       <div class='absolute inset-0 flex items-center justify-center ${c.t}'>${inner}</div>
     </div>
-    <div id='tm' class='mt-2 text-center font-extrabold tabular-nums ${s.k === 'ex' ? 'text-xl text-slate-500' : 'text-6xl'}'>${fmt(Math.ceil(left / 1000))}</div>
+    <div id='tm' class='mt-2 text-center font-extrabold tabular-nums ${s.k === 'ex' && !s.flex ? 'text-xl text-slate-500' : 'text-6xl'}'>${s.flex ? fmt(Math.floor(flexEl())) : fmt(Math.ceil(left / 1000))}</div>
     ${R.paused ? `<p class='mt-1 text-center text-sm font-bold text-amber-400'>PAUSED</p>` : ''}
     <h2 class='mt-3 text-center text-2xl font-extrabold'>${s.title}</h2>
+    ${s.flex ? flexNote(s) : ''}
     ${s.fin ? `<p class='mt-1 text-center text-xs font-bold uppercase tracking-widest text-amber-400'>Finisher — go to failure</p>` : ''}
     ${s.target ? `<p class='mx-auto mt-3 w-fit rounded-full ${c.bg} px-4 py-1.5 text-sm font-bold text-white'>Target: ${s.target}</p>` : ''}
     ${s.k === 'ex' ? coachBlock(s) : ''}
@@ -182,7 +187,7 @@ function runView() {
       <p class='mt-6 text-xs text-slate-500'>Waiting for you — tap when done</p>
     </div>`;
   }
-  const ctl = s.dur
+  const ctl = s.flex ? flexCtl(s) : s.dur
     ? `<div class='mt-6 flex items-center justify-center gap-5'>
         <button data-act='prev' class='flex h-14 w-14 items-center justify-center rounded-full bg-white/10 ${R.i === 0 ? 'opacity-30' : ''}'>${I('prev', 'h-6 w-6')}</button>
         <button data-act='pause' class='flex h-20 w-20 items-center justify-center rounded-full ${c.bg} text-white shadow-lg'>${I(R.paused ? 'play' : 'pause', 'h-9 w-9')}</button>
@@ -343,6 +348,13 @@ export function paintCoach(c) {
 /* called every animation frame while a routine runs: smooth ring + clock + breathing label */
 export function paintRun() {
   const s = cur();
+  if (s && s.flex) {
+    const tm = document.getElementById('tm'), t = fmt(Math.floor(flexEl()));
+    if (tm && tm.textContent !== t) tm.textContent = t;
+    const rp = document.getElementById('ringp');
+    if (rp) rp.style.strokeDashoffset = (CIRC * flexFrac(s)).toFixed(1);
+    return;
+  }
   if (!s || !s.dur) return;
   const left = leftNow(), sec = Math.ceil(left / 1000);
   const rp = document.getElementById('ringp');
