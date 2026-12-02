@@ -1,5 +1,10 @@
 /* UI line icons + tweened stick-figure exercise animations */
 export const PATHS = {
+  sunrise: `<path d='M12 3v4M5.6 8.6l2.2 2.2M18.4 8.6l-2.2 2.2M3 18h18M7 18a5 5 0 0 1 10 0'/>`,
+  sunset: `<path d='M12 3v5M9.5 5.5L12 8l2.5-2.5M3 18h18M7 18a5 5 0 0 1 10 0'/>`,
+  legs: `<path d='M9 3h6M9 3l-1 8 2 10M15 3l1 8-2 10'/>`,
+  arrowup: `<path d='M12 20V5M6 11l6-6 6 6'/>`,
+  arrowdown: `<path d='M12 4v15M6 13l6 6 6-6'/>`,
   droplet: `<path d='M12 3s6 6.2 6 10.5A6 6 0 0 1 6 13.5C6 9.2 12 3 12 3z'/>`,
   brain: `<circle cx='12' cy='5.5' r='2.5'/><path d='M4 20c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5M8 13l4 1.5 4-1.5'/>`,
   activity: `<path d='M3 12h4l3-8 4 16 3-8h4'/>`,
@@ -18,6 +23,20 @@ export const PATHS = {
   list: `<path d='M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'/>`,
   restart: `<path d='M3 12a9 9 0 1 0 3-6.7M3 4v5h5'/>`,
   x: `<path d='M6 6l12 12M18 6L6 18'/>`,
+  trophy: `<path d='M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M9 20h6M10 17h4v3h-4z'/>`,
+  target: `<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1'/>`,
+  medal: `<circle cx='12' cy='15' r='5'/><path d='M8.5 3l3.5 7 3.5-7M12 12.5v5'/>`,
+  crown: `<path d='M3 8l4 4 5-7 5 7 4-4-2 11H5z'/>`,
+  rocket: `<path d='M12 3c4 2 6 6 5 11l-2 2H9l-2-2c-1-5 1-9 5-11zM9 16l-2 4 4-1M15 16l2 4-4-1'/><circle cx='12' cy='10' r='1.5'/>`,
+  bolt: `<path d='M13 3L5 14h6l-1 7 8-11h-6z'/>`,
+  scale: `<path d='M12 4v16M6 20h12M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z'/>`,
+  dumbbell: `<path d='M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12'/>`,
+  calendar: `<rect x='3' y='5' width='18' height='16' rx='2'/><path d='M3 10h18M8 3v4M16 3v4'/>`,
+  trend: `<path d='M3 17l6-6 4 4 8-9M15 6h6v6'/>`,
+  star: `<path d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'/>`,
+  egg: `<path d='M12 3c3.5 0 6 6 6 10a6 6 0 0 1-12 0c0-4 2.5-10 6-10z'/><circle cx='12' cy='14' r='2'/>`,
+  grip: `<path d='M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01'/>`,
+  layers: `<path d='M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'/>`,
   settings: `<path d='M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1'/><circle cx='15' cy='6' r='2'/><circle cx='9' cy='12' r='2'/><circle cx='17' cy='18' r='2'/>`
 };
 

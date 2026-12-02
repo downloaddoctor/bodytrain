@@ -1,6 +1,7 @@
 /* Statistics screen content: records, charts, summaries, heatmap, volume, readiness, badges, body log */
 import { S, keyOf, today, streak, bestStreak, weekCount, weekTotal, kindOf, best } from './state.js';
 import { LADDER } from './data.js';
+import { I } from './icons.js';
 import { LEVELS, level, defReps } from './plan.js';
 
 const keys = o => Object.keys(o || {}).sort();
@@ -109,13 +110,13 @@ function progHtml() {
 }
 
 const BADGES = [
-  ['🎯', 'First session', () => total() >= 1], ['💪', '10 sessions', () => total() >= 10], ['🏅', '50 sessions', () => total() >= 50], ['🏆', '100 sessions', () => total() >= 100],
-  ['🔥', '7-day streak', () => bestStreak() >= 7], ['⚡', '30-day streak', () => bestStreak() >= 30], ['👑', '100-day streak', () => bestStreak() >= 100], ['🚀', 'Elite level', () => S.level === 'elite'],
-  ['🤸', '20 push-ups', () => best('Push-Ups') >= 20], ['🧱', '60s plank', () => best('Plank Hold') >= 60], ['🦵', '50 squats', () => best('Squats') >= 50], ['⚖️', 'Body log', () => keys(S.body).length > 0]
+  ['target', 'First session', () => total() >= 1], ['dumbbell', '10 sessions', () => total() >= 10], ['medal', '50 sessions', () => total() >= 50], ['trophy', '100 sessions', () => total() >= 100],
+  ['flame', '7-day streak', () => bestStreak() >= 7], ['bolt', '30-day streak', () => bestStreak() >= 30], ['crown', '100-day streak', () => bestStreak() >= 100], ['rocket', 'Elite level', () => S.level === 'elite'],
+  ['activity', '20 push-ups', () => best('Push-Ups') >= 20], ['layers', '60s plank', () => best('Plank Hold') >= 60], ['legs', '50 squats', () => best('Squats') >= 50], ['scale', 'Body log', () => keys(S.body).length > 0]
 ];
 function badges() {
   const n = BADGES.filter(b => b[2]()).length;
-  return `<p class='mb-3 text-xs text-slate-400'>${n} of ${BADGES.length} earned</p><div class='grid grid-cols-4 gap-2'>${BADGES.map(b => `<div class='rounded-xl p-2 text-center ${b[2]() ? 'bg-amber-400/15' : 'bg-white/5 opacity-40'}'><p class='text-2xl'>${b[0]}</p><p class='text-[10px] font-semibold leading-tight'>${b[1]}</p></div>`).join('')}</div>`;
+  return `<p class='mb-3 text-xs text-slate-400'>${n} of ${BADGES.length} earned</p><div class='grid grid-cols-4 gap-2'>${BADGES.map(b => `<div class='rounded-xl p-2 text-center ${b[2]() ? 'bg-amber-400/15' : 'bg-white/5 opacity-40'}'><p class='flex justify-center ${b[2]() ? 'text-amber-300' : ''}'>${I(b[0], 'h-7 w-7')}</p><p class='text-[10px] font-semibold leading-tight'>${b[1]}</p></div>`).join('')}</div>`;
 }
 
 const FIELDS = [['w', 'Weight', 'kg'], ['waist', 'Waist', 'cm'], ['chest', 'Chest', 'cm'], ['arm', 'Arm', 'cm'], ['thigh', 'Thigh', 'cm']];
@@ -129,7 +130,7 @@ function bodyHtml() {
     const d = +(p[p.length - 1].v - p[0].v).toFixed(1);
     return `<div class='flex justify-between py-1 text-sm'><span>${f[1]}</span><span class='font-bold'>${d > 0 ? '+' : ''}${d} ${f[2]}</span></div>`;
   }).join('');
-  const photos = S.photos.map((p, i) => `<div class='relative'><img src='${p.img}' alt='Progress ${p.d}' class='aspect-[3/4] w-full rounded-lg object-cover' /><span class='absolute bottom-1 left-1 rounded bg-black/60 px-1 text-[10px]'>${p.d.slice(5)}</span><button data-act='photo-del' data-i='${i}' class='absolute right-1 top-1 h-6 w-6 rounded-full bg-black/60 text-xs'>✕</button></div>`).join('');
+  const photos = S.photos.map((p, i) => `<div class='relative'><img src='${p.img}' alt='Progress ${p.d}' class='aspect-[3/4] w-full rounded-lg object-cover' /><span class='absolute bottom-1 left-1 rounded bg-black/60 px-1 text-[10px]'>${p.d.slice(5)}</span><button data-act='photo-del' data-i='${i}' class='absolute right-1 top-1 h-6 w-6 rounded-full bg-black/60 text-xs'>${I('x', 'mx-auto h-3 w-3')}</button></div>`).join('');
   return `<p class='mb-2 text-xs text-slate-400'>Log today</p><div class='grid grid-cols-3 gap-2'>${inputs}</div>
     ${change ? `<div class='mt-3 divide-y divide-white/10'><p class='pb-1 text-xs text-slate-400'>Change since first entry</p>${change}</div>` : ''}
     <p class='mb-1 mt-4 text-xs text-slate-400'>Weight trend</p>${chart(bodyPts('w'), '#a78bfa')}

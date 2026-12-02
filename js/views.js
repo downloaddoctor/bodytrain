@@ -34,17 +34,17 @@ function homeView() {
   ]).concat(k === 'R' ? [] : [['moon', 'Rest and cool down', 'Sip water, breathe, let your heart settle', S.coolMin + ' min'], ['droplet', 'Brush and bathe', 'Teeth, shower, clean clothes', S.freshMin + ' min']]).concat([['utensils', 'Breakfast', 'Eat slowly, protein first', S.eatMin + ' min']]);
   return `
   <header class='${rz()}' style='--i:0'>
-    <p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Day ${dayN()} · Week ${weekN()} · 🔥 ${streak()} streak</p>
+    <p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Day ${dayN()} · Week ${weekN()} · ${I('flame', 'inline h-3.5 w-3.5 align-[-2px]')} ${streak()} streak</p>
     <h1 class='mt-1 text-3xl font-extrabold tracking-tight'>${today().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</h1>
   </header>
   <section class='card-hero mt-5 rounded-3xl border ${c.card} p-5 ${rz()}' style='--i:1'>
     <div class='flex items-center justify-between'>
       <div><p class='text-xs font-bold uppercase tracking-wider ${c.t}'>${k === 'R' ? 'Today' : 'Block ' + k}</p><h2 class='mt-1 text-2xl font-extrabold'>${m.name}</h2></div>
-      <span class='text-4xl'>${m.emoji}</span>
+      <span class='${c.t}'>${I(m.icon, 'h-10 w-10', 1.8)}</span>
     </div>
     <div class='mt-3 grid grid-cols-4 gap-2'>${chips}</div>
     <button data-act='start' class='mt-5 flex w-full items-center justify-center gap-2 rounded-2xl ${c.bg} py-4 text-lg font-extrabold text-white shadow-lg'>${I('play', 'h-6 w-6')} ${doneToday ? 'Start again' : 'Start routine'} · ~${total} min</button>
-    ${doneToday ? `<p class='mt-3 text-center text-sm font-semibold text-emerald-400'>✓ Today is already done — nice work</p>` : ''}
+    ${doneToday ? `<p class='mt-3 text-center text-sm font-semibold text-emerald-400'>${I('check', 'inline h-4 w-4 align-[-3px]')} Today is already done — nice work</p>` : ''}
   </section>
   <section class='mt-6 rounded-2xl border border-white/10 bg-white/5 p-4 ${rz()}' style='--i:2'>
     <div class='flex items-center justify-between'><h3 class='text-sm font-bold uppercase tracking-wider text-slate-400'>This week</h3><span class='text-sm font-bold text-emerald-400'>${weekCount()} / ${weekTotal()} sessions</span></div>
@@ -60,8 +60,8 @@ function homeView() {
   </section>`}
   ${homeHtml(fd)}
   <section class='mt-6 rounded-2xl border ${fd.color} p-4 ${rz()}' style='--i:4'>
-    <div class='flex items-center justify-between'><h3 class='font-bold'>🍽️ ${fd.title}</h3><span class='rounded-full bg-white/10 px-3 py-1 text-xs font-semibold'>${fd.protein}</span></div>
-    <div class='mt-3 space-y-1.5 text-sm'>${fd.meals.map(x => `<p><span class='text-slate-400'>${x.t}</span> · ${x.d}</p>`).join('')}</div>
+    <div class='flex items-center justify-between'><h3 class='inline-flex items-center gap-2 font-bold'>${I('utensils', 'h-4 w-4')} ${fd.title}</h3><span class='rounded-full bg-white/10 px-3 py-1 text-xs font-semibold'>${fd.protein}</span></div>
+    <div class='mt-3 space-y-1.5 text-sm'>${fd.meals.map(x => `<p><span class='inline-flex items-center gap-1 text-slate-400'>${I(x.i, 'h-4 w-4')}${x.t}</span> · ${x.d}</p>`).join('')}</div>
     <button data-act='food' class='mt-3 text-xs font-semibold text-indigo-300 underline'>Wrong food day? Switch</button>
   </section>
   ${navBar()}`;
@@ -117,7 +117,7 @@ function streakView() {
   return `
   <header class='${rz()}'><p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Consistency</p><h1 class='mt-1 text-3xl font-extrabold tracking-tight'>Streak</h1></header>
   <section class='mt-6 rounded-3xl border border-amber-400/30 bg-amber-400/10 p-6 text-center ${rz()}' style='--i:1'>
-    <div class='text-6xl'>🔥</div>
+    <div class='flex justify-center text-amber-300'>${I('flame', 'h-16 w-16', 1.6)}</div>
     <p class='mt-2 text-5xl font-extrabold tabular-nums'>${streak()}</p>
     <p class='mt-1 text-sm font-semibold text-amber-300'>day streak</p>
   </section>
@@ -225,9 +225,9 @@ function doneView() {
   return `
   ${UI.fresh ? `<div class='confetti'>${confetti()}</div>` : ''}
   <div class='mt-10 text-center'>
-    <div class='trophy text-7xl'>🏆</div>
+    <div class='trophy flex justify-center text-amber-300'>${I('trophy', 'h-20 w-20', 1.6)}</div>
     <h1 class='mt-4 text-3xl font-extrabold ${rz()}' style='--i:3'>Routine complete!</h1>
-    <p class='mt-2 text-slate-400 ${rz()}' style='--i:4'>Day ${dayN()} · 🔥 ${streak()} day streak</p>
+    <p class='mt-2 text-slate-400 ${rz()}' style='--i:4'>Day ${dayN()} · ${I('flame', 'inline h-4 w-4 align-[-2px] text-amber-300')} ${streak()} day streak</p>
   </div>
   <section class='mt-8 rounded-2xl border border-white/10 bg-white/5 p-4 ${rz()}' style='--i:5'>
     <p class='mb-3 text-xs font-bold uppercase tracking-wider text-slate-400'>Last 28 days</p>
@@ -236,7 +236,7 @@ function doneView() {
   ${rpeHtml()}
   <section class='mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm ${rz()}' style='--i:6'>
     <p class='text-xs font-bold uppercase tracking-wider text-slate-400'>Tomorrow</p>
-    <p class='mt-1 font-semibold'>${block(tk).emoji} ${block(tk).name}${tk === 'R' ? '' : ' · Block ' + tk}</p>
+    <p class='mt-1 font-semibold'>${I(block(tk).icon, 'inline h-4 w-4 align-[-2px]')} ${block(tk).name}${tk === 'R' ? '' : ' · Block ' + tk}</p>
     <p class='text-slate-400'>${tf.title}</p>
   </section>
   <section class='mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 ${rz()}' style='--i:7'>
@@ -249,16 +249,16 @@ function doneView() {
 
 function planView() {
   const dow = (today().getDay() + 6) % 7;
-  const week = weekPlan().map((w, i) => `<div class='rounded-xl border p-3 text-center ${COLORS[w.k].card} ${i === dow ? 'ring-2 ring-white/60' : ''}'><p class='text-xs font-bold uppercase'>${w.d}</p><p class='mt-1 text-2xl font-extrabold ${COLORS[w.k].t}'>${w.k === 'R' ? '✕' : w.k}</p></div>`).join('');
+  const week = weekPlan().map((w, i) => `<div class='rounded-xl border p-3 text-center ${COLORS[w.k].card} ${i === dow ? 'ring-2 ring-white/60' : ''}'><p class='text-xs font-bold uppercase'>${w.d}</p><p class='mt-1 text-2xl font-extrabold ${COLORS[w.k].t}'>${w.k === 'R' ? I('moon', 'mx-auto h-6 w-6') : w.k}</p></div>`).join('');
   const blocks = planBlocks().map(b => `
     <div class='rounded-2xl border ${COLORS[b.key].card} p-4'>
-      <div class='flex items-center justify-between'><div><span class='text-xs font-bold uppercase tracking-wider ${COLORS[b.key].t}'>Block ${b.key}</span><h3 class='text-lg font-bold'>${b.name}</h3></div><span class='text-2xl'>${b.emoji}</span></div>
+      <div class='flex items-center justify-between'><div><span class='text-xs font-bold uppercase tracking-wider ${COLORS[b.key].t}'>Block ${b.key}</span><h3 class='text-lg font-bold'>${b.name}</h3></div><span class='${COLORS[b.key].t}'>${I(b.icon, 'h-7 w-7')}</span></div>
       <div class='mt-3 space-y-1.5'>${b.exercises.map(ex => `<div class='flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2'><span class='w-5 text-xs font-bold text-slate-400'>${ex.min}</span><div class='min-w-0 flex-1'><p class='text-sm font-semibold'>${ex.name}</p><p class='text-xs text-slate-400'>${ex.target}</p></div><span class='${COLORS[LIB[ex.name].key].t}'>${figure(ex.icon, 'h-10 w-10')}</span></div>`).join('')}</div>
     </div>`).join('');
-  const food = FOOD_DAYS.map(f => `<div class='rounded-2xl border ${f.color} p-4'><div class='flex items-center justify-between'><h3 class='font-bold'>${f.title}</h3><span class='rounded-full bg-white/10 px-3 py-1 text-xs font-semibold'>${f.protein}</span></div><div class='mt-2 space-y-1 text-sm'>${f.meals.map(x => `<p><span class='text-slate-400'>${x.t}</span> · ${x.d}</p>`).join('')}</div></div>`).join('');
+  const food = FOOD_DAYS.map(f => `<div class='rounded-2xl border ${f.color} p-4'><div class='flex items-center justify-between'><h3 class='font-bold'>${f.title}</h3><span class='rounded-full bg-white/10 px-3 py-1 text-xs font-semibold'>${f.protein}</span></div><div class='mt-2 space-y-1 text-sm'>${f.meals.map(x => `<p><span class='inline-flex items-center gap-1 text-slate-400'>${I(x.i, 'h-4 w-4')}${x.t}</span> · ${x.d}</p>`).join('')}</div></div>`).join('');
   const ladder = LADDER.map(L => `
     <div class='rounded-2xl border border-white/10 bg-white/5 p-4'>
-      <div class='mb-2 flex items-center justify-between'><p class='font-bold'>${L.metric}</p><p class='text-xs text-slate-400'>${L.start} → ${L.end} ${L.unit} · best ${best(L.metric) || '–'}</p></div>
+      <div class='mb-2 flex items-center justify-between'><p class='font-bold'>${L.metric}</p><p class='text-xs text-slate-400'>${L.start} to ${L.end} ${L.unit} · best ${best(L.metric) || '–'}</p></div>
       <div class='flex items-end gap-3'>${[1, 2, 3, 4].map(w => {
     const val = Math.round(L.start + (L.end - L.start) * (w / 4));
     const h = Math.max(12, Math.round((val / L.end) * 100));
@@ -268,19 +268,19 @@ function planView() {
   const rules = RULES.map(r => `<li class='flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm'><span class='mt-0.5 text-emerald-400'>${I('check', 'h-5 w-5', 2.4)}</span><span>${r}</span></li>`).join('');
   return `
   <header class='${rz()}'><p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Reference</p><h1 class='mt-1 text-3xl font-extrabold tracking-tight'>Your Plan</h1><button data-act='edit' class='mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-400/30 bg-indigo-500/10 px-4 py-3 text-sm font-semibold text-indigo-300'>${I('list', 'h-4 w-4')} Customize my plan</button></header>
-  <div class='${rz()}' style='--i:1'><h2 class='mb-3 mt-6 text-lg font-bold'>📅 The Week</h2><div class='grid grid-cols-7 gap-1.5'>${week}</div></div>
-  <div class='${rz()}' style='--i:2'><h2 class='mb-3 mt-8 text-lg font-bold'>🏋️ Your 3 Blocks</h2><div class='space-y-4'>${blocks}</div></div>
-  <div class='${rz()}' style='--i:3'><h2 class='mb-3 mt-8 text-lg font-bold'>🍽️ 2-Day Food Cycle</h2><div class='space-y-3'>${food}</div></div>
-  <div class='${rz()}' style='--i:4'><h2 class='mb-3 mt-8 text-lg font-bold'>📈 Progression Ladder</h2><div class='space-y-3'>${ladder}</div></div>
-  <div class='${rz()}' style='--i:5'><h2 class='mb-3 mt-8 text-lg font-bold'>⭐ Non-Negotiable Rules</h2><ul class='space-y-2'>${rules}</ul></div>
+  <div class='${rz()}' style='--i:1'><h2 class='mb-3 mt-6 flex items-center gap-2 text-lg font-bold'>${I('calendar', 'h-5 w-5 text-indigo-300')} The Week</h2><div class='grid grid-cols-7 gap-1.5'>${week}</div></div>
+  <div class='${rz()}' style='--i:2'><h2 class='mb-3 mt-8 flex items-center gap-2 text-lg font-bold'>${I('dumbbell', 'h-5 w-5 text-rose-300')} Your 3 Blocks</h2><div class='space-y-4'>${blocks}</div></div>
+  <div class='${rz()}' style='--i:3'><h2 class='mb-3 mt-8 flex items-center gap-2 text-lg font-bold'>${I('utensils', 'h-5 w-5 text-amber-300')} 2-Day Food Cycle</h2><div class='space-y-3'>${food}</div></div>
+  <div class='${rz()}' style='--i:4'><h2 class='mb-3 mt-8 flex items-center gap-2 text-lg font-bold'>${I('trend', 'h-5 w-5 text-emerald-300')} Progression Ladder</h2><div class='space-y-3'>${ladder}</div></div>
+  <div class='${rz()}' style='--i:5'><h2 class='mb-3 mt-8 flex items-center gap-2 text-lg font-bold'>${I('star', 'h-5 w-5 text-amber-300')} Non-Negotiable Rules</h2><ul class='space-y-2'>${rules}</ul></div>
   ${navBar()}`;
 }
 
 function editView() {
   const k = UI.edit, b = block(k, true), c = COLORS[k];
-  const days = weekPlan().map((w, i) => `<button data-act='day' data-i='${i}' class='rounded-xl border p-2 text-center ${COLORS[w.k].card}'><p class='text-xs font-bold uppercase'>${w.d}</p><p class='mt-1 text-xl font-extrabold ${COLORS[w.k].t}'>${w.k === 'R' ? '✕' : w.k}</p></button>`).join('');
+  const days = weekPlan().map((w, i) => `<button data-act='day' data-i='${i}' class='rounded-xl border p-2 text-center ${COLORS[w.k].card}'><p class='text-xs font-bold uppercase'>${w.d}</p><p class='mt-1 text-xl font-extrabold ${COLORS[w.k].t}'>${w.k === 'R' ? I('moon', 'mx-auto h-5 w-5') : w.k}</p></button>`).join('');
   const tabs = ['A', 'B', 'C'].map(x => `<button data-act='eb' data-v='${x}' class='flex-1 rounded-full border px-2 py-2 text-sm font-bold ${x === k ? COLORS[x].bg + ' border-transparent text-white' : 'border-white/15 text-slate-300'}'>Block ${x}</button>`).join('');
-  const rows = b.exercises.map((ex, i) => `<div data-row='${i}' class='rounded-2xl border border-white/10 bg-white/5 p-3'><div class='flex items-center gap-3'><span data-drag='${i}' class='cursor-grab touch-none select-none px-1 text-xl text-slate-500'>⠿</span><span class='${COLORS[LIB[ex.name].key].t}'>${figure(ex.icon, 'h-12 w-12')}</span><div class='min-w-0 flex-1 space-y-2'><p class='text-sm font-bold'>${ex.name}</p>${ex.reps != null ? `<div class='flex items-center gap-2'><button data-act='ex-r' data-i='${i}' data-d='-1' class='h-10 w-10 rounded-full bg-white/10 font-bold'>−</button><input data-f='reps' data-i='${i}' type='number' inputmode='numeric' min='1' max='99' value='${ex.reps}' class='w-16 rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-center text-sm font-bold' /><button data-act='ex-r' data-i='${i}' data-d='1' class='h-10 w-10 rounded-full bg-white/10 font-bold'>+</button><span class='text-xs text-slate-400'>${ex.unit} · max ${maxReps(ex.name)}</span></div>` : `<p class='text-xs text-slate-400'>${ex.target}</p>`}</div></div><div class='mt-3 flex gap-2'><button data-act='ex-up' data-i='${i}' class='h-10 flex-1 rounded-lg bg-white/10 text-sm font-bold ${i === 0 ? 'opacity-30' : ''}'>↑</button><button data-act='ex-dn' data-i='${i}' class='h-10 flex-1 rounded-lg bg-white/10 text-sm font-bold ${i === b.exercises.length - 1 ? 'opacity-30' : ''}'>↓</button><button data-act='ex-del' data-i='${i}' class='h-10 flex-1 rounded-lg bg-rose-500/20 text-sm font-bold text-rose-300 ${b.exercises.length < 2 ? 'opacity-30' : ''}'>Delete</button></div></div>`).join('');
+  const rows = b.exercises.map((ex, i) => `<div data-row='${i}' class='rounded-2xl border border-white/10 bg-white/5 p-3'><div class='flex items-center gap-3'><span data-drag='${i}' class='cursor-grab touch-none select-none px-1 text-slate-500'>${I('grip', 'h-5 w-5')}</span><span class='${COLORS[LIB[ex.name].key].t}'>${figure(ex.icon, 'h-12 w-12')}</span><div class='min-w-0 flex-1 space-y-2'><p class='text-sm font-bold'>${ex.name}</p>${ex.reps != null ? `<div class='flex items-center gap-2'><button data-act='ex-r' data-i='${i}' data-d='-1' class='h-10 w-10 rounded-full bg-white/10 font-bold'>−</button><input data-f='reps' data-i='${i}' type='number' inputmode='numeric' min='1' max='99' value='${ex.reps}' class='w-16 rounded-lg border border-white/10 bg-white/5 px-2 py-2 text-center text-sm font-bold' /><button data-act='ex-r' data-i='${i}' data-d='1' class='h-10 w-10 rounded-full bg-white/10 font-bold'>+</button><span class='text-xs text-slate-400'>${ex.unit} · max ${maxReps(ex.name)}</span></div>` : `<p class='text-xs text-slate-400'>${ex.target}</p>`}</div></div><div class='mt-3 flex gap-2'><button data-act='ex-up' data-i='${i}' class='h-10 flex-1 rounded-lg bg-white/10 text-sm font-bold ${i === 0 ? 'opacity-30' : ''}'>${I('arrowup', 'mx-auto h-4 w-4')}</button><button data-act='ex-dn' data-i='${i}' class='h-10 flex-1 rounded-lg bg-white/10 text-sm font-bold ${i === b.exercises.length - 1 ? 'opacity-30' : ''}'>${I('arrowdown', 'mx-auto h-4 w-4')}</button><button data-act='ex-del' data-i='${i}' class='h-10 flex-1 rounded-lg bg-rose-500/20 text-sm font-bold text-rose-300 ${b.exercises.length < 2 ? 'opacity-30' : ''}'>Delete</button></div></div>`).join('');
   return `
   <header class='${rz()}'><p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Make it yours</p><h1 class='mt-1 text-3xl font-extrabold tracking-tight'>Customize plan</h1></header>
   <section class='${rz()}'>${levelBar()}<p class='mt-2 text-xs text-slate-400'>Choosing a level sets real-world reps and the time per exercise (Beginner 60s · Medium 90s · Expert 120s · Elite 150s) for every exercise. Change any rep count after.</p></section>
@@ -291,7 +291,7 @@ function editView() {
   <section class='mt-6 ${rz()}' style='--i:2'>
     <h3 class='mb-2 text-sm font-bold uppercase tracking-wider text-slate-400'>Edit block</h3>
     <div class='flex gap-2'>${tabs}</div>
-    <p class='mt-3 text-sm font-semibold'>${b.emoji} ${b.name}</p>
+    <p class='mt-3 text-sm font-semibold'>${I(b.icon, 'inline h-4 w-4 align-[-2px]')} ${b.name}</p>
     <p class='mt-1 text-xs text-slate-400'>Add or remove exercises and set how many reps you can do.</p>
     <div class='mt-3 space-y-3'>${rows}</div>
     <h3 class='mb-2 mt-6 text-sm font-bold uppercase tracking-wider text-slate-400'>Add an exercise · tap to add</h3>

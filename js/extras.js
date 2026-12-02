@@ -42,9 +42,9 @@ export function homeHtml(fd) {
   if (isDeload()) out += `<div class='mt-6 rounded-2xl border border-sky-400/30 bg-sky-400/10 p-4 text-sm'><b>Deload week.</b> Reps are about 40% lower so your body can recover. Full load returns next week.</div>`;
   if (backupDue()) out += `<div class='mt-6 flex items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm'><span>Your data lives only on this device. Save a backup.</span><button data-act='backup' class='shrink-0 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-amber-950'>Backup now</button></div>`;
   out += `<section class='mt-6 rounded-2xl border border-white/10 bg-white/5 p-4'>${h3('Water and protein')}
-    <div class='mt-2 flex items-center justify-between'><span class='text-sm'>💧 Water <b class='tabular-nums'>${w}</b> / 8 glasses</span><div class='flex gap-2'>${btn('wat', -1, '−')}${btn('wat', 1, '+')}</div></div>
+    <div class='mt-2 flex items-center justify-between'><span class='inline-flex items-center gap-1 text-sm'>${I('droplet', 'h-4 w-4 text-sky-300')} Water <b class='tabular-nums'>${w}</b> / 8 glasses</span><div class='flex gap-2'>${btn('wat', -1, '−')}${btn('wat', 1, '+')}</div></div>
     <div class='mt-2 h-2 rounded-full bg-white/10'><div class='h-2 rounded-full bg-sky-400' style='width:${pct(w, 8)}%'></div></div>
-    <div class='mt-4 flex items-center justify-between'><span class='text-sm'>🥚 Protein <b class='tabular-nums'>${p}</b> / ${goal} g</span><div class='flex gap-2'>${btn('pro', -10, '−10')}${btn('pro', 10, '+10')}${btn('pro', 25, '+25')}</div></div>
+    <div class='mt-4 flex items-center justify-between'><span class='inline-flex items-center gap-1 text-sm'>${I('egg', 'h-4 w-4 text-amber-300')} Protein <b class='tabular-nums'>${p}</b> / ${goal} g</span><div class='flex gap-2'>${btn('pro', -10, '−10')}${btn('pro', 10, '+10')}${btn('pro', 25, '+25')}</div></div>
     <div class='mt-2 h-2 rounded-full bg-white/10'><div class='h-2 rounded-full bg-amber-400' style='width:${pct(p, goal)}%'></div></div></section>`;
   return out;
 }
@@ -106,7 +106,7 @@ export function toggleWater() {
     w.on = p === 'granted';
     w.last = Date.now();
     save();
-    if (w.on) notify('💧 Water reminders on', 'Next reminder in ' + w.every + ' min.', 'bt-water');
+    if (w.on) notify('Water reminders on', 'Next reminder in ' + w.every + ' min.', 'bt-water');
     else toast('Notification permission was not granted');
   });
 }
@@ -118,7 +118,7 @@ function checkWater() {
   if (h < 7 || h >= 22 || c >= 8 || Date.now() - (w.last || 0) < w.every * 60000) return;
   w.last = Date.now();
   save();
-  notify('💧 Drink water', 'Glass ' + (c + 1) + ' of 8. Log it in BodyTrain when done.', 'bt-water');
+  notify('Drink water', 'Glass ' + (c + 1) + ' of 8. Log it in BodyTrain when done.', 'bt-water');
 }
 
 /* called when the cool-down stage starts: rehydrate now, then the interval reminders continue */
@@ -127,7 +127,7 @@ export function waterAfterTraining() {
   if (!w || !w.on) return;
   w.last = Date.now();
   save();
-  notify('💧 Great work', 'Drink a glass of water now, then rest.', 'bt-water');
+  notify('Great work', 'Drink a glass of water now, then rest.', 'bt-water');
 }
 
 /* cloud sync against the user's own JSON endpoint */
@@ -182,7 +182,7 @@ export function shareCard() {
   g.fillText('BODYTRAIN · WEEK ' + weekN(), 80, 140);
   g.fillStyle = '#ffffff';
   g.font = 'bold 150px sans-serif';
-  g.fillText('🔥 ' + streak(), 80, 330);
+  g.fillText(String(streak()), 80, 330);
   g.font = '44px sans-serif';
   g.fillStyle = '#fbbf24';
   g.fillText('day streak', 80, 395);

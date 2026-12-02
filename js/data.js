@@ -8,7 +8,7 @@ export const COLORS = {
 
 export const BLOCKS = [
   {
-    key: 'A', name: 'Push + Core', emoji: '🔥', exercises: [
+    key: 'A', name: 'Push + Core', icon: 'flame', exercises: [
       { min: 1, name: 'Push-Ups', target: '2–3 slow reps', note: 'Full depth, stop 1 rep short', icon: 'pushup' },
       { min: 2, name: 'Knee Push-Ups', target: '3–4 reps', note: 'Slow 3s down', icon: 'kneepushup' },
       { min: 3, name: 'Wall Pike Push-Ups', target: '3–5 reps', note: 'Hands on wall, feet planted', icon: 'pike' },
@@ -22,7 +22,7 @@ export const BLOCKS = [
     ]
   },
   {
-    key: 'B', name: 'Pull + Grip', emoji: '💪', exercises: [
+    key: 'B', name: 'Pull + Grip', icon: 'dumbbell', exercises: [
       { min: 1, name: 'Inverted Rows', target: '2–3 reps', note: 'Raise table = easier', icon: 'row' },
       { min: 2, name: 'Inverted Rows (harder)', target: '2–3 reps', note: 'Feet further forward', icon: 'row' },
       { min: 3, name: 'Dead Hang', target: '5–8s × 3', note: 'Shoulders relaxed', icon: 'hang' },
@@ -36,7 +36,7 @@ export const BLOCKS = [
     ]
   },
   {
-    key: 'C', name: 'Legs + Core', emoji: '🦵', exercises: [
+    key: 'C', name: 'Legs + Core', icon: 'legs', exercises: [
       { min: 1, name: 'Bodyweight Squats', target: '6–7 reps', note: 'Full depth', icon: 'squat' },
       { min: 2, name: 'Slow Squats', target: '5–6 reps', note: '3s down, control', icon: 'squat' },
       { min: 3, name: 'Bulgarian Split Squat — L', target: '3–4 reps', note: 'Hold chair for balance', icon: 'bulgarian' },
@@ -78,7 +78,7 @@ export const EXTRA = [
   }
 ];
 
-export const META = { A: BLOCKS[0], B: BLOCKS[1], C: BLOCKS[2], R: { key: 'R', name: 'Rest Day', emoji: '🌙', exercises: [] } };
+export const META = { A: BLOCKS[0], B: BLOCKS[1], C: BLOCKS[2], R: { key: 'R', name: 'Rest Day', icon: 'moon', exercises: [] } };
 
 export const WEEK = [
   { d: 'Mon', k: 'A' }, { d: 'Tue', k: 'B' }, { d: 'Wed', k: 'C' }, { d: 'Thu', k: 'A' },
@@ -88,16 +88,16 @@ export const WEEK = [
 export const FOOD_DAYS = [
   {
     title: 'Day 1 — Normal', protein: '≈ 54–62 g', color: 'border-sky-500/30 bg-sky-500/5', meals: [
-      { t: '🌅 Morning', d: '4 ghee roti + dal' },
-      { t: '🌆 Evening', d: '4 ghee roti + dal + 1 cup curd' },
-      { t: '🌙 Night', d: '1 glass warm milk' }
+      { t: 'Morning', i: 'sunrise', d: '4 ghee roti + dal' },
+      { t: 'Evening', i: 'sunset', d: '4 ghee roti + dal + 1 cup curd' },
+      { t: 'Night', i: 'moon', d: '1 glass warm milk' }
     ]
   },
   {
     title: 'Day 2 — Soy', protein: '≈ 87–100 g', color: 'border-amber-500/30 bg-amber-500/5', meals: [
-      { t: '🌅 Morning', d: '4 ghee roti + soya chunk curry (50–75 g dry)' },
-      { t: '🌆 Evening', d: '4 ghee roti + dal + 1 cup curd' },
-      { t: '🌙 Night', d: '1 glass warm milk' }
+      { t: 'Morning', i: 'sunrise', d: '4 ghee roti + soya chunk curry (50–75 g dry)' },
+      { t: 'Evening', i: 'sunset', d: '4 ghee roti + dal + 1 cup curd' },
+      { t: 'Night', i: 'moon', d: '1 glass warm milk' }
     ]
   }
 ];
