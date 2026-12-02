@@ -22,13 +22,13 @@ MODULES
  js/audio.js — beep, say, buzz, unlock, wake lock
  js/coach.js — adapt(ex) raises Push-Ups/Plank/Squats targets from logged bests; parse(exercise target)→plan; coachAt(stage, elapsedSec)→{phase,kind,count,sub,idx,t}; 3s lead then DOWN/UP reps (3–6s each) or HOLD×sets; t drives figure pose (0 start, 1 working)
  js/engine.js — R state, buildStages, startRun, enter(i, base), finish, tick; hooks.render injected
- js/views.js — home/run/done/plan markup, render(), paintRun() per-frame ring + clock + breathing label
+ js/views.js — home/run/done/plan/settings/streak markup, navBar (Today Streak Plan Settings), render(), paintRun() per-frame ring + clock + breathing label
  js/actions.js — ACT map + bind() delegated click on data-act
 
 ARCHITECTURE
  import graph: main → engine, views, icons, audio, actions, state; views → engine; engine → audio, data, state
  engine never imports views; it calls hooks.render (set in main)
- view machine: home → run → done → home; plan via nav
+ view machine: home → run → done → home; streak, plan, settings via navBar
  stages: wake(manual) → med(timer, breathing orb 4s in/6s out) → warm(timer) → ready(15s) → 10 ex(60s) → eat(manual)
  rest day R: wake → med → rest → eat
  timers use endAt timestamps; chained stages pass previous endAt as base (no drift)

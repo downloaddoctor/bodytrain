@@ -1,5 +1,6 @@
 /* BodyTrain — base styles and animations */
-html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; font-size: 17px; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; font-size: 17px; scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
 button { touch-action: manipulation; }
 #app { padding-top: calc(env(safe-area-inset-top) + 1rem); }
 

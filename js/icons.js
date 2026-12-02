@@ -17,7 +17,8 @@ export const PATHS = {
   home: `<path d='M3 11l9-8 9 8v10H3z'/>`,
   list: `<path d='M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'/>`,
   restart: `<path d='M3 12a9 9 0 1 0 3-6.7M3 4v5h5'/>`,
-  x: `<path d='M6 6l12 12M18 6L6 18'/>`
+  x: `<path d='M6 6l12 12M18 6L6 18'/>`,
+  settings: `<path d='M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1'/><circle cx='15' cy='6' r='2'/><circle cx='9' cy='12' r='2'/><circle cx='17' cy='18' r='2'/>`
 };
 
 export const I = (n, c = 'h-5 w-5', sw = 2) =>

@@ -12,7 +12,7 @@ const breathText = ms => (ms % 10000 < 4000 ? 'Breathe in' : 'Breathe out');
 
 function navBar() {
   const b = (a, ic, label) => `<button data-act='${a}' class='flex flex-1 flex-col items-center gap-1 py-3 text-xs font-semibold ${UI.view === a ? 'text-indigo-300 nav-on' : 'text-slate-400'}'>${I(ic, 'h-6 w-6')}${label}</button>`;
-  return `<nav class='fixed inset-x-0 bottom-0 z-10 border-t border-white/10 bg-slate-950/90 backdrop-blur' style='padding-bottom:env(safe-area-inset-bottom)'><div class='mx-auto flex max-w-lg'>${b('home', 'home', 'Today')}${b('plan', 'list', 'Plan')}</div></nav>`;
+  return `<nav class='fixed inset-x-0 bottom-0 z-10 border-t border-white/10 bg-slate-950/90 backdrop-blur' style='padding-bottom:env(safe-area-inset-bottom)'><div class='mx-auto flex max-w-lg'>${b('home', 'home', 'Today')}${b('streak', 'flame', 'Streak')}${b('plan', 'list', 'Plan')}${b('settings', 'settings', 'Settings')}</div></nav>`;
 }
 
 function homeView() {
@@ -27,8 +27,6 @@ function homeView() {
     ['activity', 'Warm-up', 'Arm circles + leg swings', S.warmMin + ' min'],
     ['flame', 'Training', '10 exercises · 1 per minute · auto beeps', '10 min']
   ]).concat([['utensils', 'Breakfast', 'Within 30–60 min', 'tap']]);
-  const stepper = (label, key, val) => `<div class='flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3'><span class='text-sm'>${label}</span><div class='flex items-center gap-3'><button data-act='${key}-' class='h-8 w-8 rounded-full bg-white/10 font-bold'>−</button><span class='w-14 text-center text-sm font-bold tabular-nums'>${val} min</span><button data-act='${key}+' class='h-8 w-8 rounded-full bg-white/10 font-bold'>+</button></div></div>`;
-  const toggle = (a, ic, label, on) => `<button data-act='${a}' class='flex flex-1 items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm'><span class='flex items-center gap-2'>${I(ic, 'h-4 w-4')}${label}</span><span class='font-bold ${on ? 'text-emerald-400' : 'text-slate-500'}'>${on ? 'On' : 'Off'}</span></button>`;
   return `
   <header class='${rz()}' style='--i:0'>
     <p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Day ${Math.min(dayN(), 30)} of 30 · Week ${weekN()} · 🔥 ${streak()} streak</p>
@@ -60,13 +58,68 @@ function homeView() {
     <div class='mt-3 space-y-1.5 text-sm'>${fd.meals.map(x => `<p><span class='text-slate-400'>${x.t}</span> · ${x.d}</p>`).join('')}</div>
     <button data-act='food' class='mt-3 text-xs font-semibold text-indigo-300 underline'>Wrong food day? Switch</button>
   </section>
-  <section class='mt-6 space-y-2 ${rz()}' style='--i:5'>
-    <h3 class='mb-1 text-sm font-bold uppercase tracking-wider text-slate-400'>Settings</h3>
+  ${navBar()}`;
+}
+
+const stepper = (label, key, val) => `<div class='flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3'><span class='text-sm'>${label}</span><div class='flex items-center gap-3'><button data-act='${key}-' class='h-8 w-8 rounded-full bg-white/10 font-bold'>−</button><span class='w-14 text-center text-sm font-bold tabular-nums'>${val} min</span><button data-act='${key}+' class='h-8 w-8 rounded-full bg-white/10 font-bold'>+</button></div></div>`;
+const toggle = (a, ic, label, on) => `<button data-act='${a}' class='flex flex-1 items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm'><span class='flex items-center gap-2'>${I(ic, 'h-4 w-4')}${label}</span><span class='font-bold ${on ? 'text-emerald-400' : 'text-slate-500'}'>${on ? 'On' : 'Off'}</span></button>`;
+
+function settingsView() {
+  return `
+  <header class='${rz()}'><p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Preferences</p><h1 class='mt-1 text-3xl font-extrabold tracking-tight'>Settings</h1></header>
+  <section class='mt-6 space-y-2 ${rz()}' style='--i:1'>
+    <h3 class='mb-1 text-sm font-bold uppercase tracking-wider text-slate-400'>Sound</h3>
     <div class='flex gap-2'>${toggle('snd', S.sound ? 'sound' : 'mute', 'Beeps', S.sound)}${toggle('voice', 'talk', 'Voice', S.voice)}</div>
+  </section>
+  <section class='mt-6 space-y-2 ${rz()}' style='--i:2'>
+    <h3 class='mb-1 text-sm font-bold uppercase tracking-wider text-slate-400'>Timers</h3>
     ${stepper('Meditation', 'med', S.medMin)}
     ${stepper('Warm-up', 'warm', S.warmMin)}
+  </section>
+  <section class='mt-6 space-y-2 ${rz()}' style='--i:3'>
+    <h3 class='mb-1 text-sm font-bold uppercase tracking-wider text-slate-400'>Plan</h3>
+    <p class='text-xs text-slate-400'>Started ${S.start} · Day ${Math.min(dayN(), 30)} of 30</p>
     <button data-act='reset' class='mt-2 flex items-center gap-2 text-xs font-semibold text-slate-500'>${I('restart', 'h-4 w-4')} Restart 30-day plan from today</button>
   </section>
+  ${navBar()}`;
+}
+
+function bestStreak() {
+  const ks = Object.keys(S.done).filter(k => S.done[k]).sort();
+  if (!ks.length) return 0;
+  const [y, m, dd] = ks[0].split('-').map(Number);
+  const d = new Date(y, m - 1, dd), end = today();
+  let run = 0, top = 0;
+  while (d <= end) {
+    if (S.done[keyOf(d)]) { run++; top = Math.max(top, run); }
+    else if (d.getDay() !== 0) run = 0;
+    d.setDate(d.getDate() + 1);
+  }
+  return top;
+}
+
+function streakView() {
+  const total = Object.values(S.done).filter(Boolean).length;
+  const dots = Array.from({ length: 30 }, (_, i) => {
+    const d = new Date(startNo() * 864e5 + i * 864e5);
+    const key = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+    const ok = S.done[key];
+    return `<span class='pop flex h-9 w-9 items-center justify-center rounded-lg text-[11px] font-bold ${ok ? 'bg-emerald-500 text-white' : i + 1 === dayN() ? 'border border-indigo-400 text-indigo-300' : 'bg-white/5 text-slate-500'}' style='--i:${i}'>${i + 1}</span>`;
+  }).join('');
+  const stat = (v, label) => `<div class='rounded-xl bg-white/5 px-2 py-3 text-center'><p class='text-2xl font-extrabold tabular-nums'>${v}</p><p class='text-xs text-slate-400'>${label}</p></div>`;
+  return `
+  <header class='${rz()}'><p class='text-xs font-semibold uppercase tracking-widest text-indigo-300'>Consistency</p><h1 class='mt-1 text-3xl font-extrabold tracking-tight'>Streak</h1></header>
+  <section class='mt-6 rounded-3xl border border-amber-400/30 bg-amber-400/10 p-6 text-center ${rz()}' style='--i:1'>
+    <div class='text-6xl'>🔥</div>
+    <p class='mt-2 text-5xl font-extrabold tabular-nums'>${streak()}</p>
+    <p class='mt-1 text-sm font-semibold text-amber-300'>day streak</p>
+  </section>
+  <section class='mt-4 grid grid-cols-3 gap-2 ${rz()}' style='--i:2'>${stat(bestStreak(), 'Best streak')}${stat(total, 'Total done')}${stat(weekCount() + '/6', 'This week')}</section>
+  <section class='mt-4 rounded-2xl border border-white/10 bg-white/5 p-4 ${rz()}' style='--i:3'>
+    <p class='mb-3 text-xs font-bold uppercase tracking-wider text-slate-400'>30-day progress</p>
+    <div class='flex flex-wrap gap-1.5'>${dots}</div>
+  </section>
+  <p class='mt-4 text-center text-xs text-slate-500'>Sundays are rest days and never break the streak</p>
   ${navBar()}`;
 }
 
@@ -209,7 +262,7 @@ function planView() {
 }
 
 export function render() {
-  const v = { home: homeView, plan: planView, run: runView, done: doneView }[UI.view];
+  const v = { home: homeView, plan: planView, settings: settingsView, streak: streakView, run: runView, done: doneView }[UI.view];
   document.getElementById('app').innerHTML = v();
   UI.fresh = false;
 }
